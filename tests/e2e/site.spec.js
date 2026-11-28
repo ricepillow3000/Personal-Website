@@ -352,7 +352,7 @@ test('progress is saved: returning visitors CONTINUE their file from SAVE DATA',
   await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
   await page.goto('/#/');
   await page.reload();
-  await expect(page.locator('#pressStart')).toHaveText('CONTINUE');
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE');
   await expect(page.locator('#saveLine')).toHaveCount(0); // (the old save line under the button is gone)
   await page.locator('#pressStart').click();
   const file1 = page.locator('#saves .sv-slot[data-i="0"]');
@@ -1169,7 +1169,7 @@ test('a returning visitor who taps CONTINUE right away still gets the train (it 
   const page = await ctx.newPage();
   await page.addInitScript(() => localStorage.setItem('jn-resume-v1', JSON.stringify({ visited: ['stats', 'missions'], achievements: ['first-words'], settings: { sound: false, music: 0.5, reduceMotion: null } })));
   await page.goto('/');
-  await expect(page.locator('#pressStart')).toHaveText('CONTINUE');
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE');
   await page.evaluate(() => { window.__tunnel = false; new MutationObserver(() => { if (document.querySelector('.fall.tunnel')) window.__tunnel = true; }).observe(document.body, { childList: true }); });
   await page.locator('#pressStart').tap(); // before the phone has loaded the scene on its own (2.5s)
   await page.locator('#saves .sv-slot[data-i="0"]').tap(); // their file is already picked: one tap plays it
@@ -1587,7 +1587,7 @@ test('SAVE DATA really saves: five new games fill five files (each its own progr
   expect(d.slots.every((x) => x === null)).toBe(true);
   expect(d.settings).toBeTruthy(); // the settings stay
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pressStart')).toHaveText('PRESS START'); // nothing saved any more
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('PRESS START'); // nothing saved any more
   expect(errors).toEqual([]);
 });
 
@@ -1846,7 +1846,7 @@ test('easy for anyone ("assume every recruiter is drunk"): one button on the tit
   const phone = testInfo.project.name === 'phone';
   await page.goto('/');
   const start = page.locator('#pressStart');
-  await expect(start).toHaveText('PRESS START');
+  await expect(start).toHaveAccessibleName('PRESS START');
   expect(await start.evaluate((b) => getComputedStyle(b, '::after').content)).toBe('"play my resume"');
   // the title has ONE button (Nov 28: "3 buttons seems so absurd")
   await expect(page.locator('#screen-title .title-block').locator('a:visible, button:visible')).toHaveCount(1);

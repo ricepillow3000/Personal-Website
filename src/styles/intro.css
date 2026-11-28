@@ -91,7 +91,7 @@
 @keyframes ldSlam { from { translate: 0 30px; scale: 2.2; opacity: 0; } to { translate: 0 0; scale: 1; opacity: 1; } }
 @keyframes ldBlink { 50% { background: var(--yellow); box-shadow: 6px 6px 0 var(--black); } }
 .ld-go:hover { background: var(--yellow); }
-.ld-go:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+.ld-go:focus-visible { outline: none; box-shadow: 8px 8px 0 var(--white); } /* (Nov 28, John: no gold ring on buttons; focus shows as a thicker white edge) */
 .loader.going .ld-go { animation: none; background: var(--red); color: var(--white); box-shadow: 6px 6px 0 var(--white); }
 .ld-core, .ld-go { grid-column: 1; }
 .ld-core { grid-row: 1; }

@@ -232,8 +232,9 @@ body.sv-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .sv-slot, .sv-li, .sv-star { transition: none; } .sv-li::before, .sv-li::after, .sv-star { animation: none !important; } }
 body.reduce-motion .sv-slot, body.reduce-motion .sv-li { transition: none; }
-/* the 1-page resume, one tap away on the screen right after PRESS START (Nov 28: it left the title) */
-.sv-quick { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; margin-left: auto; padding: 4px 16px; text-decoration: none;
-  font-family: var(--f-menu); font-size: 20px; letter-spacing: .06em; color: var(--black); background: var(--white);
-  transform: skew(var(--skew)); box-shadow: 4px 4px 0 var(--red); pointer-events: auto; }
-.sv-quick:hover, .sv-quick:focus-visible { background: var(--yellow); }
+/* the 1-page resume, one tap away on the screen right after PRESS START (Nov 28): a small red slab in THE PLAN's language */
+.sv-quick { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .4em; min-height: 44px; margin-left: auto; padding: 4px 18px; text-decoration: none;
+  font-family: var(--f-menu); font-size: 20px; letter-spacing: .06em; color: var(--white); outline: none; filter: drop-shadow(4px 4px 0 var(--black)); transition: transform .16s var(--ease-pop); }
+.sv-quick::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--red); clip-path: polygon(2% 10%, 100% 0, 97% 90%, 0 100%); }
+.sv-quick::after { content: ""; position: absolute; z-index: -2; inset: -4px -7px; background: var(--white); clip-path: polygon(2% 10%, 100% 0, 97% 90%, 0 100%); }
+.sv-quick:hover, .sv-quick:focus-visible { transform: scale(1.06) rotate(-1deg); }

@@ -357,7 +357,12 @@ store.onChange(() => {
 function renderStartLabel() {
   const any = store.slots().some(Boolean);
   const b = $('#pressStart');
-  b.textContent = any ? 'CONTINUE' : 'PRESS START';
+  const label = any ? 'CONTINUE' : 'PRESS START';
+  if (b.getAttribute('aria-label') !== label) { // THE PLAN's big-button look (Nov 28, John: "Persona 5 themed... like our tabs"): cut-out letters on a red jagged slab
+    b.setAttribute('aria-label', label);
+    b.innerHTML = '<span class="ps-slab"><b class="ps-word ransom"></b><i class="ps-arrow" aria-hidden="true"></i></span>';
+    ransom(b.querySelector('.ps-word'), label, any ? 31 : 29);
+  }
   b.dataset.sub = any ? 'keep playing' : 'play my resume'; // (Nov 28: plain words under the game words, for a visitor who has never played a game)
   $('#saveLine')?.remove();
 }
