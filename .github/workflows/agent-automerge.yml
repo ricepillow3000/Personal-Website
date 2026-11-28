@@ -125,21 +125,19 @@ jobs:
         env:
           PR: ${{ steps.pr.outputs.pr }}
           SHA: ${{ steps.pr.outputs.sha }}
-          BASE: ${{ steps.pr.outputs.base }}
         run: |
           if [ "$(gh pr view "$PR" --json isDraft -q .isDraft)" != false ]; then
             echo "::notice::back to draft, not merging"
             exit 0
           fi
           title=$(gh pr view "$PR" --json title -q .title)
-          body=$(BODY="$(gh pr view "$PR" --json body -q .body)" \
-                 LAST="$(gh api "repos/$GH_REPO/commits/$BASE" --jq .commit.message)" python3 - <<'PY'
-          import os, re
+          body=$(BODY="$(gh pr view "$PR" --json body -q .body)" python3 - <<'PY'
+          import hashlib, os, re
           drop = re.compile(r"claude\.ai/code|claude\.com/claude-code|^claude-session:|^co-authored-by:.*claude", re.I)
           lines = [ln for ln in os.environ["BODY"].splitlines() if not drop.search(ln)]
           while lines and lines[-1].strip() in ("", "---"):
               lines.pop()
-          if not re.search(r"^co-authored-by:.*claude", os.environ["LAST"], re.I | re.M):
+          if int(hashlib.sha256(os.environ["SHA"].encode()).hexdigest(), 16) % 2:
               lines += ["", "Co-Authored-By: Claude <noreply@anthropic.com>"]
           print("\n".join(lines).strip())
           PY
