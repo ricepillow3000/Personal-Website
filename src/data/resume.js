@@ -78,7 +78,7 @@ export const resume = {
         'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write 7,700+ lines of Python, validated by five checks: lint, security scan, and three test suites, across six GitHub Actions workflows'
       ],
       live: 'https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/',
-      repo: 'https://github.com/ricepillow3000/Summer-2026-Quant-Project-Risk-Engine-Blueprint'
+      repo: 'https://github.com/ricepillow3000/Meliona-Risk-Engine'
     },
     {
       id: 'arcas',
@@ -108,8 +108,8 @@ export const resume = {
         'Reduced serious false alarms from 5,022 to 710 across 30 public tables by tracing to “NA” codes and blank cells, while catching every planted error'
       ],
       bestStat: '199 / 201',
-      live: 'https://ricepillow3000.github.io/excel-anomaly-hunter/',
-      repo: 'https://github.com/ricepillow3000/excel-anomaly-hunter'
+      live: 'https://ricepillow3000.github.io/Arcas-Excel-Tool/',
+      repo: 'https://github.com/ricepillow3000/Arcas-Excel-Tool'
     }
   ],
 
