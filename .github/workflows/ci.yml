@@ -28,6 +28,16 @@ jobs:
           test -z "$(git status --porcelain -- index.html assets favicon.svg robots.txt .nojekyll)"
       - name: Lighthouse budgets (performance ≥ 90 mobile, accessibility ≥ 95)
         run: npx --yes @lhci/cli@0.14.0 autorun
+      - name: Why the speed check is slow (prints each run's numbers and its largest paint)
+        if: failure()
+        run: |
+          for f in .lighthouseci/lhr-*.json; do node -e '
+            const r = require(process.argv[1]); const a = r.audits; const v = (k) => a[k] && a[k].displayValue;
+            const lcp = JSON.stringify((a["largest-contentful-paint-element"] || {}).details || {}).match(/"snippet":"(.{0,120}?)"/);
+            console.log(`score ${r.categories.performance.score} | FCP ${v("first-contentful-paint")} | LCP ${v("largest-contentful-paint")} | TBT ${v("total-blocking-time")} | SI ${v("speed-index")} | CLS ${v("cumulative-layout-shift")}`);
+            console.log(`  largest paint: ${lcp ? lcp[1] : "?"}`);
+            for (const k of ["bootup-time", "mainthread-work-breakdown", "render-blocking-resources", "unused-javascript", "total-byte-weight"]) if (a[k]) console.log(`  ${k}: ${a[k].displayValue || a[k].score}`);
+          ' "$PWD/$f"; done
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
