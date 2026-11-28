@@ -22,7 +22,9 @@ Every session:
 - Helpers are the agents researcher (haiku), builder (sonnet), verifier (sonnet) and reviewer (opus; always for code
   that saves, loads, deletes or signs in). 2 fix rounds, then John breaks the tie.
 - Trust grows with the checks: auto-merge only when every check is green, on John's own repos, never on SwayForm.
-- Commits: one small verified change, as John Nguyen with his noreply email, first person, a casual 6th-grade why,
-  the vault's co-author rule. Never rewrite pushed history.
+- Commits: one small verified change, as John Nguyen with his noreply email, first person, a casual 6th-grade why.
+  Co-author rule (Nov 28, every repo and session): about half the commits, every other one, end with
+  "Co-Authored-By: Claude <noreply@anthropic.com>"; the other half are just John. Never a Claude-Session link or a
+  "Generated with/by Claude Code" line, in commits or pull requests. Never rewrite pushed history.
 - In a team repo, ask John before any file that is not his. Text he has not rewritten goes to him first.
 - Reports to John: short, plain 6th-grade words, a simple visual, and the proof.
