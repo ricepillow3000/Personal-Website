@@ -28,8 +28,27 @@ jobs:
           test -z "$(git status --porcelain -- index.html assets favicon.svg robots.txt .nojekyll)"
       - name: Lighthouse budgets (performance ≥ 90 mobile, accessibility ≥ 95)
         run: npx --yes @lhci/cli@0.14.0 autorun
+      - name: Why the speed check is slow (prints each run's numbers and its largest paint)
+        if: failure()
+        run: |
+          for f in .lighthouseci/lhr-*.json; do node -e '
+            const r = require(process.argv[1]); const a = r.audits; const v = (k) => a[k] && a[k].displayValue;
+            const lcp = JSON.stringify((a["largest-contentful-paint-element"] || {}).details || {}).match(/"snippet":"(.{0,120}?)"/);
+            console.log(`score ${r.categories.performance.score} | FCP ${v("first-contentful-paint")} | LCP ${v("largest-contentful-paint")} | TBT ${v("total-blocking-time")} | SI ${v("speed-index")} | CLS ${v("cumulative-layout-shift")}`);
+            console.log(`  largest paint: ${lcp ? lcp[1] : "?"}`);
+            console.log(`  lcp element raw: ${JSON.stringify(a["largest-contentful-paint-element"] || {}).slice(0, 1500)}`);
+            const reqs = ((a["network-requests"] || {}).details || {}).items || [];
+            reqs.sort((x, y) => y.networkEndTime - x.networkEndTime).slice(0, 6).forEach((q) => console.log(`  late request: ${Math.round(q.networkEndTime)} ms ${Math.round((q.transferSize || 0) / 1024)} KB ${q.url.slice(-70)}`));
+            for (const k of ["bootup-time", "mainthread-work-breakdown", "render-blocking-resources", "unused-javascript", "total-byte-weight"]) if (a[k]) console.log(`  ${k}: ${a[k].displayValue || a[k].score}`);
+          ' "$PWD/$f"; done
+      - name: Which element paints last on the title (largest-paint probe)
+        if: failure()
+        run: node .github/scripts/lcp-probe.mjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: test-results/
+          path: |
+            test-results/
+            .lighthouseci/
+          include-hidden-files: true

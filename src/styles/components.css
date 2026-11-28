@@ -1189,3 +1189,7 @@ body[data-screen="title"].cal-off .hud-cal { display: none; } /* no room at all 
 .reduce-motion #achBtn.ach-ready { animation: none; }
 @media (prefers-reduced-motion: reduce) { #achBtn.ach-ready { animation: none; } }
 .ach-cut { margin: 16px 0 0; }
+/* The date sticker waits for the loading screen to go (Nov 28). It sits under the loader, where nobody can see it, and its
+   big day number in Anton out-sized the title hook: it became the page's "largest paint" half a second in, after the fonts
+   and the script, and phone Lighthouse fell to ~0.7 (found by the largest-paint probe in CI). Hidden, it never paints there. */
+body:has(#loader) #hudDate { visibility: hidden; }

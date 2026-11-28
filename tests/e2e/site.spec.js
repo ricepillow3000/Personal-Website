@@ -1881,3 +1881,18 @@ test('the 1-page resume chip on the save screen opens Quick View and leaves noth
   await expect(page.locator('body')).toHaveAttribute('data-screen', 'quick');
   await expect(page.locator('#saves')).toBeHidden();
 });
+
+test('under the loading screen only the title hook can be the largest paint: the date sticker waits until the loading screen is gone (its big day number in Anton out-sized the hook and painted late, phone Lighthouse fell to ~0.7)', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    window.__lcp = [];
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp.push(e.element ? e.element.id || e.element.className : ''); }).observe({ type: 'largest-contentful-paint', buffered: true });
+  });
+  await page.goto('/?intro');
+  await expect(page.locator('#loader')).toBeVisible();
+  await expect(page.locator('#hudDate .hud-cal')).toBeAttached({ timeout: 8000 }); // the sticker is built...
+  expect(await page.locator('#hudDate').evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden'); // ...but not painted under the loader
+  if (testInfo.project.name === 'phone') expect(await page.evaluate(() => window.__lcp)).toEqual(['titleHook']); // (Lighthouse's budget is measured on a phone)
+  await page.locator('.ld-go').click({ timeout: 15000 }); // ENTER THE STATION
+  await expect(page.locator('#loader')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('#hudDate')).toHaveCSS('visibility', 'visible'); // and shows the moment the station opens
+});
