@@ -17,7 +17,7 @@ The project skill `.claude/skills/design-bible/SKILL.md` enforces the same thing
 
 ## Working style
 
-- Commits and pull requests are authored as John Nguyen. About half the commits (every other one) end with `Co-Authored-By: Claude <noreply@anthropic.com>`; never a Claude-Session link or a "Generated with/by Claude Code" line, in commits or pull requests (Nov 28, John). Commit messages are one short, casual, friendly line anyone could read (no tech words), like "Cleaned up the train stop map".
+- Commits and pull requests are authored as John Nguyen. About half the commits name Claude as co-author (the vault's rule, GEN-72): a change of about 40+ lines ends with the plain line "Co-Authored-By: Claude <noreply@anthropic.com>", a small one has none, and on a squash-merged PR that line goes in the PR description. Never a model name, a Claude-Session link or a "Generated with/by Claude Code" line. (Nov 28, John.) Commit messages are one short, casual, friendly line anyone could read (no tech words), like "Cleaned up the train stop map".
 
 - Do the work automatically; prove it works (see DESIGN.md section 12); commit; publish the preview with every asset and verify the published copy.
 - Report with a short summary a 6th grader can follow, plus one simple visual.
@@ -44,4 +44,4 @@ John's own rule for every session in this repo (full version: the vault's `90-Sy
 - Every report shows proof: the failing and passing lines, the test run, the screenshots.
 - Fix the real cause. No workarounds, guesses, skipped or flaky tests. A wording change gets a check too.
 - Code that saves, loads, deletes or signs in always gets a fresh reviewer.
-- One small commit per change, signed as John (his noreply email), in his own first-person voice. About half the commits are co-authored with Claude (see Working style above); never a session link or a "Generated with" line. One PR per ticket.
+- One small commit per change, signed as John (his noreply email), in his own first-person voice. About half are co-authored with Claude (see Working style above); never a session link or a "Generated with" line. One PR per ticket.

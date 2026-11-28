@@ -45,12 +45,12 @@ jobs:
         if: env.GATE != ''
         run: eval "$GATE"
 
-      # (Nov 28, my rule: about half my commits are co-authored with Claude, the other half are just me; never a session
-      # link or a "Generated with/by Claude" line. So a Co-Authored-By line passes; the other two still block.)
+      # (Nov 28, my rule, same as the vault's gate: about half my commits carry the plain line
+      # "Co-Authored-By: Claude <noreply@anthropic.com>" and pass; a model name, a session link or a Generated-by line blocks.)
       - name: No session links or Generated-by lines in the commits
         run: |
           msgs=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits?per_page=100" --jq '.[].commit.message')
-          if grep -inE 'claude-session:|claude\.ai/code/session|generated (with|by) \[?claude' <<<"$msgs"; then
+          if grep -inE 'co-authored-by: *claude [^<]|claude-session:|claude\.ai/code/session|generated (with|by) \[?claude' <<<"$msgs"; then
             echo "::error::a commit carries a session link or a Generated-by line"
             exit 1
           fi
