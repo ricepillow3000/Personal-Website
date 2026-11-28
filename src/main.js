@@ -87,10 +87,22 @@ let lastFocus = null;
 document.body.classList.toggle('reduce-motion', store.get().settings.reduceMotion === true);
 ransom($('#titleName'), resume.first, NAME_SEED);
 /* opened inside Instagram, LinkedIn and the like: a standing way out to the visitor's own browser, where the phone can turn (Nov 25) */
+/* (Nov 28: no longer a standing button on the title; PRESS START asks once, see askInApp) */
 if (inAppBrowser()) {
-  $('#inapp').hidden = false;
-  $('#inappHint').textContent = `Opened inside ${inAppName()}. It plays best in your browser, held sideways.`;
+  $('#inappHint').textContent = `Opened inside ${inAppName()}. Best in your browser.`;
   $('#inappOpen').addEventListener('click', (e) => { sfx('select'); openInBrowser($('#inappNote'), e.currentTarget); });
+}
+let inAppAsked = false;
+/** inside an app's browser, PRESS START first offers the visitor's own browser (once a visit); resolves when they stay */
+function askInApp() {
+  if (!inAppBrowser() || inAppAsked) return Promise.resolve();
+  inAppAsked = true;
+  const ask = $('#inapp');
+  ask.hidden = false;
+  requestAnimationFrame(() => $('#inappOpen').focus({ preventScroll: true }));
+  return new Promise((r) => {
+    $('#inappStay').addEventListener('click', () => { sfx('select'); ask.hidden = true; r(); }, { once: true });
+  });
 }
 /* Inspector's second door (Nov 23, John: "i want to be where recruiters and devs can finish it"):
    developers type john.run() in the console, everyone else taps JOHN on the main menu 5 times
@@ -106,7 +118,7 @@ if (inAppBrowser()) {
 }
 $('#titleHook').innerHTML = `<span>${esc(resume.titleHook || resume.hook)}</span>`; // (the span carries the black: it hugs each line of words, see .title-hook)
 // who + proof in the first 10 seconds (two clean lines on phones)
-$('#titleRole').innerHTML = `<span>${esc(resume.role)}</span><span class="tr-sep"> · </span><span class="tr-proof">2 live apps · 2,000+ tests</span>`;
+$('#titleRole').innerHTML = `<span>${esc(resume.role)}</span>`; // (Nov 28: the proof numbers live on THE PLAN; the title keeps one line)
 /* the contact plate at the top of every screen (Nov 19, career advisor at GSU's Codex meetup:
    "make LinkedIn, GitHub and email easy to see, at the very top") */
 // and on the title, the same three in the red CONNECT card (the plate steps aside there)
@@ -345,8 +357,13 @@ store.onChange(() => {
 function renderStartLabel() {
   const any = store.slots().some(Boolean);
   const b = $('#pressStart');
-  b.textContent = any ? 'CONTINUE' : 'PRESS START';
-  b.dataset.sub = any ? 'pick up where you left off' : 'play my resume'; // (Nov 28: plain words under the game words, for a visitor who has never played a game)
+  const label = any ? 'CONTINUE' : 'PRESS START';
+  if (b.getAttribute('aria-label') !== label) { // THE PLAN's big-button look (Nov 28, John: "Persona 5 themed... like our tabs"): cut-out letters on a red jagged slab
+    b.setAttribute('aria-label', label);
+    b.innerHTML = '<span class="ps-slab"><b class="ps-word ransom"></b><i class="ps-arrow" aria-hidden="true"></i></span>';
+    ransom(b.querySelector('.ps-word'), label, any ? 31 : 29);
+  }
+  b.dataset.sub = any ? 'keep playing' : 'play my resume'; // (Nov 28: plain words under the game words, for a visitor who has never played a game)
   $('#saveLine')?.remove();
 }
 renderStartLabel();
@@ -357,9 +374,10 @@ renderStartLabel();
    while they load (up to 20 s), then the shot plays. */
 let starting = false;
 $('#pressStart').addEventListener('click', () => {
-  if (starting || savesOpen()) return;
+  if (starting || savesOpen() || !$('#inapp').hidden) return;
   sfx('select');
-  openSaves({ onPick: startFile, onClose: () => { renderStartLabel(); $('#pressStart').focus({ preventScroll: true }); } });
+  const go = () => openSaves({ onPick: startFile, onClose: () => { renderStartLabel(); $('#pressStart').focus({ preventScroll: true }); } });
+  if (inAppBrowser() && !inAppAsked) askInApp().then(go); else go();
 });
 /* a file was picked: load it (or start it new), then the train, as PRESS START always did */
 async function startFile(i) {

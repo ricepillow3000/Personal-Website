@@ -15,24 +15,29 @@
    over the departure board). The black is now on the words themselves, line by line (an inline span, cloned per line), so
    it is exactly as long as each line, at every size and however the line wraps. */
 .title-hook > span { padding: 6px 12px; background: var(--black); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.press-start {
-  display: block; border: 0; background: var(--white); color: var(--black);
-  font-family: var(--f-head); font-size: clamp(32px, 4.2vw, 54px); letter-spacing: 3px; line-height: 1.15;
-  padding: 6px 36px; transform: skew(var(--skew)); box-shadow: 8px 8px 0 var(--black);
-  animation: pulse 1.2s var(--ease-snap) infinite; /* a beat: it punches up and settles (a soft in-out swell read as generic web UI) */
+.press-start { /* THE PLAN's big button, the same language (Nov 28, John: "Persona 5 themed... like our tabs on the main dashboard... instead of that gold outline") */
+  display: inline-grid; justify-items: start; gap: 12px; border: 0; padding: 4px 18px 6px 4px; background: none; color: var(--white); cursor: pointer; outline: none;
 }
-.press-start:hover, .press-start:focus-visible { background: var(--black); color: var(--white); box-shadow: 8px 8px 0 var(--white); animation: none; }
-@keyframes pulse { 0%, 46%, 100% { transform: skew(var(--skew)); } 14% { transform: skew(var(--skew)) scale(1.06); } }
-.press-start::after { /* plain words under the game words (Nov 28, a LinkedIn reviewer: "assume every recruiter is drunk") */
-  content: attr(data-sub); display: block; margin-top: -2px;
+.ps-slab { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .1em; padding: .18em .45em .22em .4em;
+  font-size: clamp(34px, 3.8vw, 52px); filter: drop-shadow(8px 8px 0 var(--black)); animation: pulse 1.6s var(--ease-snap) infinite; transition: transform .16s var(--ease-pop); }
+.ps-slab::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--red); clip-path: polygon(2% 10%, 100% 0, 97% 90%, 0 100%); }
+.ps-slab::after { content: ""; position: absolute; z-index: -2; inset: -6px -10px; background: var(--white); clip-path: polygon(2% 10%, 100% 0, 97% 90%, 0 100%); }
+.ps-word { display: inline-flex; flex-wrap: nowrap; white-space: nowrap; font-size: 1em; rotate: -2deg; }
+.ps-word .rw:last-child { margin-right: 0; }
+.ps-arrow { display: block; flex: none; width: .34em; height: .42em; margin-left: .08em; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.press-start:hover .ps-slab, .press-start:focus-visible .ps-slab { transform: scale(1.05) rotate(-1deg); animation: none; }
+.press-start:focus-visible .ps-slab::after { inset: -9px -13px; } /* (focus: the white frame thickens, no gold ring) */
+@keyframes pulse { 0%, 46%, 100% { scale: 1; } 14% { scale: 1.06; } }
+.press-start::after { /* plain words under the game words (Nov 28): a black slanted tag, like THE PLAN's chapter tags */
+  content: attr(data-sub); justify-self: start; margin-left: 10px; padding: 4px 12px 3px; background: var(--black); color: var(--white); transform: skew(var(--skew));
   font-family: var(--f-ui); font-style: italic; font-weight: 800; font-size: clamp(14px, 1.3vw, 18px); letter-spacing: .06em; line-height: 1.2; text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--red);
 }
 .quick-link { /* the fast path is a real button, not small print (Nov 28, same review) */
   display: inline-flex; align-items: center; gap: .45em; margin-top: 22px; min-height: 48px; padding: 6px 20px;
   font-family: var(--f-menu); font-size: clamp(20px, 1.9vw, 26px); letter-spacing: .06em; line-height: 1; text-decoration: none;
   color: var(--white); background: var(--black); transform: skew(var(--skew)); box-shadow: 5px 5px 0 var(--white), 5px 5px 0 2px var(--black);
 }
-.quick-link .ql-ask { color: var(--yellow); }
 .quick-link:hover, .quick-link:focus-visible { background: var(--red-ink); }
 
 /* the way out of an app's built-in browser (only there): a hint, the button, and the one step if the app keeps the page */
@@ -257,7 +262,7 @@ body.reduce-motion .dossier-head::before, body.reduce-motion .dossier-head::afte
   .title-codename { margin: 6px 0 6px; font-size: 20px; }
   .title-role { margin-bottom: 6px; font-size: 15px; }
   .title-hook { margin-bottom: 12px; font-size: 14px; }
-  .press-start { font-size: 26px; padding: 3px 24px; }
+  .ps-slab { font-size: 30px; }
   .quick-link { margin-top: 12px; font-size: 19px; min-height: 44px; padding: 4px 14px; }
 }
 /* very narrow phones: the Quick View buttons keep to one row */
@@ -290,9 +295,9 @@ body.reduce-motion .dossier-head::before, body.reduce-motion .dossier-head::afte
 .sys-credits a { color: var(--black); text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .sys-credits a:hover, .sys-credits a:focus-visible { background: var(--yellow); }
 /* PRESS START while the train is still loading: the button "boards" (a quick pulse), never frozen */
-#pressStart.boarding { animation: boarding .5s var(--ease-snap) infinite alternate; }
-@keyframes boarding { to { transform: skew(var(--skew)) scale(.96); filter: brightness(1.25); } }
-@media (prefers-reduced-motion: reduce) { #pressStart.boarding { animation: none; opacity: .8; } }
+#pressStart.boarding .ps-slab { animation: boarding .5s var(--ease-snap) infinite alternate; }
+@keyframes boarding { to { scale: .96; filter: drop-shadow(8px 8px 0 var(--black)) brightness(1.25); } }
+@media (prefers-reduced-motion: reduce) { #pressStart.boarding .ps-slab { animation: none; opacity: .8; } }
 
 /* contact buttons (Nov 25 pain-point pass): LinkedIn and email carry the same drawn marks as the HUD, not the letters "in";
    the marks are cut out of the button's text colour, so they read in every state (normal, hover, focus) */
@@ -300,6 +305,45 @@ body.reduce-motion .dossier-head::before, body.reduce-motion .dossier-head::afte
 /* upright phones: the plain-words line and the 1-page button (Nov 28) stay compact so the title is no taller than it
    was, and the departure board keeps its clear spot (fingers still get 46px from the hit slop) */
 @media (max-width: 559px) {
-  .press-start::after { font-size: 12px; margin-top: -4px; }
+  .press-start::after { font-size: 12px; }
+  .ps-slab { font-size: 34px; }
   .quick-link { margin-top: 10px; min-height: 38px; padding: 2px 14px; font-size: 19px; }
 }
+
+/* the in-app choice after PRESS START (Nov 28): a dark veil, one card, one big way out and one small way on */
+.inapp-ask { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(11, 11, 11, .78); }
+.inapp-ask[hidden] { display: none; }
+.ia-card { display: grid; justify-items: center; gap: 14px; max-width: 340px; padding: 22px 22px 18px; background: var(--black); border: 3px solid var(--white); box-shadow: 8px 8px 0 var(--red); transform: rotate(-2deg); }
+.ia-card .inapp-hint { margin: 0; font-weight: 800; font-size: 17px; line-height: 1.3; text-align: center; color: var(--white); background: none; padding: 0; transform: none; }
+.ia-card .inapp-open { position: relative; isolation: isolate; min-height: 52px; padding: 6px 22px; font-size: 24px; background: none; transform: none; box-shadow: none; outline: none;
+  filter: drop-shadow(5px 5px 0 var(--black)); }
+.ia-card .inapp-open::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--red); clip-path: polygon(2% 10%, 100% 0, 97% 90%, 0 100%); }
+.ia-card .inapp-open::after { content: ""; position: absolute; z-index: -2; inset: -5px -8px; background: var(--white); clip-path: polygon(2% 10%, 100% 0, 97% 90%, 0 100%); }
+.ia-card .inapp-open:hover, .ia-card .inapp-open:focus-visible { transform: scale(1.05) rotate(-1deg); }
+.ia-card { border-color: var(--white); }
+.ia-stay { min-height: 44px; padding: 4px 14px; border: 0; background: none; color: var(--white); font-family: var(--f-menu); font-size: 18px; letter-spacing: .08em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ia-stay:focus-visible, .ia-stay:hover { outline: none; background: var(--white); color: var(--black); text-decoration: none; }
+.ia-card .inapp-note:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .ps-slab { animation: none; } }
+body.reduce-motion .ps-slab { animation: none !important; }
+
+/* the role and the hook are ONE card (Nov 28, John: "6 body of text on the left side... cleaner"): one black slanted panel with
+   a white hard edge, the role in yellow on top, the hook in white under it; no separate boxes */
+.title-card { display: table; margin: 0 0 24px; padding: 8px 14px 9px; background: var(--black); transform: skew(var(--skew)); box-shadow: 5px 5px 0 var(--white); }
+.title-card > * { transform: skew(calc(var(--skew) * -1)); } /* (the words stand straight inside the slanted card) */
+.title-card .title-role { display: block; margin: 0 0 4px; padding: 0; background: none; box-shadow: none; }
+.title-card .title-hook { margin: 0; padding: 0; max-width: 21em; color: var(--white); }
+.title-card .title-hook > span { padding: 0; background: none; }
+@media (max-height: 520px) and (min-width: 560px) { .title-card { margin-bottom: 12px; padding: 5px 10px 6px; } }
+@media (max-width: 559px) { .title-card { margin-bottom: 16px; } }
+/* small phones (320-380px): the card and PRESS START stay on screen with air on the right */
+@media (max-width: 380px) {
+  .title-card { max-width: calc(100vw - 2 * var(--gutter) - 12px); margin-bottom: 20px; }
+  .title-card .title-hook { font-size: 15px; }
+  .ps-slab { font-size: 27px; }
+}
+/* the hook must stay the biggest words on screen at the first paint (it is static HTML, so it paints at once; Nov 28: smaller,
+   a cut-out letter of JOHN became the page's "largest paint", which waits for the fonts and the script, and phone Lighthouse
+   fell from 0.9+ to 0.66). Phones get a bigger hook. */
+@media (max-width: 559px) { .title-card .title-hook { font-size: 17px; line-height: 1.4; max-width: none; } }
+@media (max-width: 380px) { .title-card .title-hook { font-size: 17px; } }

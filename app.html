@@ -68,13 +68,22 @@
       <div class="title-block">
         <h1 class="ransom ransom-xl" id="titleName"></h1>
         <div class="slab title-codename"><span>NGUYEN</span></div>
-        <p class="title-role" id="titleRole"></p>
-        <p class="title-hook" id="titleHook"><span>Resumes are boring. So I directed AI agents to make mine a game.</span></p>
+        <div class="title-card"><!-- who + why as ONE card (Nov 28, John: "6 body of text on the left side... make this cleaner") -->
+          <p class="title-role" id="titleRole"></p>
+          <p class="title-hook" id="titleHook"><span>I had AI agents turn my resume into a game.</span></p>
+        </div>
         <button class="press-start" id="pressStart" type="button" data-magnetic data-sub="play my resume">PRESS START</button>
-        <a class="quick-link" href="#/quick"><span class="ql-ask">In a hurry?</span> 1-page resume <span aria-hidden="true">▸</span></a>
-        <!-- only inside an app's built-in browser (Instagram, LinkedIn...), which never turns sideways: the way out, always here (Nov 25) -->
-        <div class="inapp" id="inapp" hidden><p class="inapp-hint" id="inappHint"></p><button class="inapp-open" id="inappOpen" type="button">OPEN IN BROWSER <span aria-hidden="true">▸</span></button><p class="inapp-note" id="inappNote" aria-live="polite"></p></div>
       </div>
+      <!-- inside Instagram, LinkedIn and the like, PRESS START first asks once (Nov 28, John: "when they press start but they're not in their browser, it will give them an option") -->
+      <div class="inapp-ask" id="inapp" role="dialog" aria-modal="true" aria-labelledby="inappHint" hidden>
+        <div class="ia-card">
+          <p class="inapp-hint" id="inappHint"></p>
+          <button class="inapp-open" id="inappOpen" type="button">OPEN IN BROWSER <span aria-hidden="true">▸</span></button>
+          <button class="ia-stay" id="inappStay" type="button">KEEP PLAYING HERE</button>
+          <p class="inapp-note" id="inappNote" aria-live="polite"></p>
+        </div>
+      </div>
+
       <!-- the title's objective card (Nov 19, John's game-objective reference, an original design):
            where to reach him, red header, status strip, three channels -->
       <aside class="cc" id="contactCard" aria-labelledby="ccTitle">

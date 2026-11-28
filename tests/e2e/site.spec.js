@@ -352,7 +352,7 @@ test('progress is saved: returning visitors CONTINUE their file from SAVE DATA',
   await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
   await page.goto('/#/');
   await page.reload();
-  await expect(page.locator('#pressStart')).toHaveText('CONTINUE');
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE');
   await expect(page.locator('#saveLine')).toHaveCount(0); // (the old save line under the button is gone)
   await page.locator('#pressStart').click();
   const file1 = page.locator('#saves .sv-slot[data-i="0"]');
@@ -1169,7 +1169,7 @@ test('a returning visitor who taps CONTINUE right away still gets the train (it 
   const page = await ctx.newPage();
   await page.addInitScript(() => localStorage.setItem('jn-resume-v1', JSON.stringify({ visited: ['stats', 'missions'], achievements: ['first-words'], settings: { sound: false, music: 0.5, reduceMotion: null } })));
   await page.goto('/');
-  await expect(page.locator('#pressStart')).toHaveText('CONTINUE');
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE');
   await page.evaluate(() => { window.__tunnel = false; new MutationObserver(() => { if (document.querySelector('.fall.tunnel')) window.__tunnel = true; }).observe(document.body, { childList: true }); });
   await page.locator('#pressStart').tap(); // before the phone has loaded the scene on its own (2.5s)
   await page.locator('#saves .sv-slot[data-i="0"]').tap(); // their file is already picked: one tap plays it
@@ -1587,7 +1587,7 @@ test('SAVE DATA really saves: five new games fill five files (each its own progr
   expect(d.slots.every((x) => x === null)).toBe(true);
   expect(d.settings).toBeTruthy(); // the settings stay
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pressStart')).toHaveText('PRESS START'); // nothing saved any more
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('PRESS START'); // nothing saved any more
   expect(errors).toEqual([]);
 });
 
@@ -1765,7 +1765,7 @@ test('opened inside an app (Instagram, LinkedIn, the Claude app...), the turn-yo
   }
 });
 
-test('inside Instagram, LinkedIn or Facebook the title has a standing OPEN IN BROWSER: Android goes to the default browser, iPhone to Safari, and if the app keeps the page the link is copied with the one step to take', async ({ browser }) => {
+test('inside Instagram, LinkedIn or Facebook PRESS START offers OPEN IN BROWSER first: Android goes to the default browser, iPhone to Safari, and if the app keeps the page the link is copied with the one step to take', async ({ browser }) => {
   // (Nov 25, John: "Let's say someone opens it on LinkedIn or Instagram. Can we have the button redirect them to their default browser? So then they can turn their phone")
   const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   for (const [ua, app, kind] of [
@@ -1780,7 +1780,9 @@ test('inside Instagram, LinkedIn or Facebook the title has a standing OPEN IN BR
     const errors = errorsOf(page);
     await page.goto('/');
     await page.waitForSelector('#pressStart');
-    if (!app) { await expect(page.locator('#inapp')).toBeHidden(); await ctx.close(); continue; } // (a real browser: no button)
+    if (!app) { await page.locator('#pressStart').click(); await expect(page.locator('#saves')).toBeVisible(); await expect(page.locator('#inapp')).toBeHidden(); await ctx.close(); continue; } // (a real browser: no question)
+    await expect(page.locator('#inapp')).toBeHidden(); // (the title itself stays clean: Nov 28)
+    await page.locator('#pressStart').click(); // PRESS START asks first
     await expect(page.locator('#inappOpen')).toBeVisible();
     await expect(page.locator('#inappHint')).toContainText(`inside ${app}`);
     await page.locator('#inappOpen').click();
@@ -1793,6 +1795,9 @@ test('inside Instagram, LinkedIn or Facebook the title has a standing OPEN IN BR
     await expect(page.locator('#inappNote')).toContainText(/Instagram|Facebook/.test(app) ? 'Open in external browser' : kind === 'intent' ? 'Open in browser' : 'Open in Safari', { timeout: 4000 });
     // (the test browser keeps the page, like an app that refuses; it also refuses the clipboard, so no "copied")
     await expect(page.locator('#inappNote')).not.toContainText('Link copied');
+    await page.locator('#inappStay').click(); // KEEP PLAYING HERE goes on to the save screen
+    await expect(page.locator('#saves')).toBeVisible();
+    await expect(page.locator('#inapp')).toBeHidden();
     expect(errors).toEqual([]);
     await ctx.close();
   }
@@ -1837,21 +1842,22 @@ test('no emojis anywhere: no emoji-capable character in the site (phones draw th
   await expect(page.locator('#page a[href*="github"] .ext').first()).toBeAttached();
 });
 
-test('easy for anyone ("assume every recruiter is drunk"): plain words under PRESS START, a real 1-page resume button, one tap starts a first game, and every chapter says what is inside', async ({ page }, testInfo) => {
+test('easy for anyone ("assume every recruiter is drunk"): one button on the title, plain words under PRESS START, the 1-page resume on the next screen, one tap starts a first game, and every chapter says what is inside', async ({ page }, testInfo) => {
   const phone = testInfo.project.name === 'phone';
   await page.goto('/');
   const start = page.locator('#pressStart');
-  await expect(start).toHaveText('PRESS START');
+  await expect(start).toHaveAccessibleName('PRESS START');
   expect(await start.evaluate((b) => getComputedStyle(b, '::after').content)).toBe('"play my resume"');
-  const quick = page.locator('.quick-link');
-  await expect(quick).toContainText('1-page resume');
-  const q = await quick.boundingBox();
-  expect(q.height).toBeGreaterThanOrEqual(phone ? 36 : 44); // a button, not small print
-  if (phone) expect(parseFloat(await quick.evaluate((a) => getComputedStyle(a, '::after').height))).toBeGreaterThanOrEqual(44); // a finger still gets 44px+
-  expect(q.width).toBeGreaterThan(200);
+  // the title has ONE button (Nov 28: "3 buttons seems so absurd")
+  await expect(page.locator('#screen-title .title-block').locator('a:visible, button:visible')).toHaveCount(1);
   // a first visit: one tap on ANY file starts the game (no pick-then-tap-again)
   await start.click();
   await expect(page.locator('#saves .sv-sub')).toHaveText('Tap any file to start. Your progress saves by itself.');
+  // the 1-page resume is right here, on the next screen
+  await expect(page.locator('#saves .sv-quick')).toBeVisible();
+  const qb = await page.locator('#saves .sv-quick').boundingBox();
+  expect(qb.height).toBeGreaterThanOrEqual(44);
+  expect(qb.x + qb.width).toBeLessThanOrEqual(page.viewportSize().width);
   const third = page.locator('#saves .sv-slot').nth(2);
   if (phone) await third.tap(); else await third.click();
   await expect(page.locator('body')).toHaveAttribute('data-screen', 'board', { timeout: 20000 });
@@ -1865,5 +1871,13 @@ test('easy for anyone ("assume every recruiter is drunk"): plain words under PRE
   await expect(page.locator('#board .pl-item[data-ch="missions"]')).toHaveAccessibleName(/projects/);
   // a second visit: CONTINUE says so in plain words too
   await page.goto('/');
-  expect(await page.locator('#pressStart').evaluate((b) => getComputedStyle(b, '::after').content)).toBe('"pick up where you left off"');
+  expect(await page.locator('#pressStart').evaluate((b) => getComputedStyle(b, '::after').content)).toBe('"keep playing"');
+});
+
+test('the 1-page resume chip on the save screen opens Quick View and leaves nothing over it', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#pressStart').click();
+  await page.locator('#saves .sv-quick').click();
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'quick');
+  await expect(page.locator('#saves')).toBeHidden();
 });
