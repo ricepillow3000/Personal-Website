@@ -232,3 +232,8 @@ body.sv-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .sv-slot, .sv-li, .sv-star { transition: none; } .sv-li::before, .sv-li::after, .sv-star { animation: none !important; } }
 body.reduce-motion .sv-slot, body.reduce-motion .sv-li { transition: none; }
+/* the 1-page resume, one tap away on the screen right after PRESS START (Nov 28: it left the title) */
+.sv-quick { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; margin-left: auto; padding: 4px 16px; text-decoration: none;
+  font-family: var(--f-menu); font-size: 20px; letter-spacing: .06em; color: var(--black); background: var(--white);
+  transform: skew(var(--skew)); box-shadow: 4px 4px 0 var(--red); pointer-events: auto; }
+.sv-quick:hover, .sv-quick:focus-visible { background: var(--yellow); }

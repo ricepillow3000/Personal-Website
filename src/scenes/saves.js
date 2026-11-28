@@ -78,7 +78,7 @@ function markup() {
     <p class="sv-sub${full ? ' sv-full' : ''}">${full ? `All ${SLOTS} files are in use. CLEAR DATA on one to start a new game.` : (files.some(Boolean) ? 'Tap a file to keep going, or an empty one to start over. Your progress saves by itself.' : 'Tap any file to start. Your progress saves by itself.')}</p>
     <i class="sv-dots" aria-hidden="true"></i>
     <ol class="sv-list">${files.map(slip).join('')}</ol>
-    <div class="sv-keys"><button class="sv-key" type="button" data-sv-back><kbd>Esc</kbd><span>BACK</span></button><span class="sv-key sv-key-ok" aria-hidden="true"><kbd>Enter</kbd><span>CONFIRM</span></span></div>`;
+    <div class="sv-keys"><button class="sv-key" type="button" data-sv-back><kbd>Esc</kbd><span>BACK</span></button><span class="sv-key sv-key-ok" aria-hidden="true"><kbd>Enter</kbd><span>CONFIRM</span></span><a class="sv-quick" href="#/quick">1-PAGE RESUME <span aria-hidden="true">▸</span></a></div>`;
 }
 
 /** a picked slip plays its file */
@@ -156,6 +156,7 @@ export function openSaves(o) {
       const er = e.target.closest('.sv-erase');
       if (er) { erase(er); return; }
       if (e.target.closest('[data-sv-back]')) { close(); return; }
+      if (e.target.closest('.sv-quick')) { root.hidden = true; document.body.classList.remove('sv-open'); return; } // (the link goes on to Quick View)
       const btn = e.target.closest('.sv-slot');
       if (!btn) return;
       if (lastPointer !== 'mouse' && e.detail !== 0 && !btn.classList.contains('on') && store.slots().some(Boolean)) { pick(btn); return; } // a finger: first tap picks (Nov 28: only when there are saves to tell apart; a first visit starts on the first tap, any file)
