@@ -49,12 +49,7 @@ function torn(x, y, w, h, seed = 3) {
 function graffitiLayer() {
   return `<svg viewBox="${VB}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 
-  <!-- giant stencil star with an offset red echo -->
-  <g class="spin-slow" style="--spin:120s">
-    ${poly(star(330, 560, 250), 'none', `stroke="${C.red2}" stroke-width="16" stroke-linejoin="miter" transform="translate(18 14)"`)}
-    ${poly(star(330, 560, 250), 'none', `stroke="${C.white}" stroke-width="16" stroke-linejoin="miter"`)}
-  </g>
-  ${poly(star(330, 560, 110), C.black)}
+  <!-- (the giant stencil star behind the title was removed Nov 28, John: "kind of clogging up the entire section") -->
 
 
   <!-- (the ATL poster and the swoosh arrow pointing at it were removed Nov 21, John: "kind of corny"; the station shows clear) -->

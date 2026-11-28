@@ -326,3 +326,24 @@ body.reduce-motion .dossier-head::before, body.reduce-motion .dossier-head::afte
 .ia-card .inapp-note:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .ps-slab { animation: none; } }
 body.reduce-motion .ps-slab { animation: none !important; }
+
+/* the role and the hook are ONE card (Nov 28, John: "6 body of text on the left side... cleaner"): one black slanted panel with
+   a white hard edge, the role in yellow on top, the hook in white under it; no separate boxes */
+.title-card { display: table; margin: 0 0 24px; padding: 8px 14px 9px; background: var(--black); transform: skew(var(--skew)); box-shadow: 5px 5px 0 var(--white); }
+.title-card > * { transform: skew(calc(var(--skew) * -1)); } /* (the words stand straight inside the slanted card) */
+.title-card .title-role { display: block; margin: 0 0 4px; padding: 0; background: none; box-shadow: none; }
+.title-card .title-hook { margin: 0; padding: 0; max-width: 21em; color: var(--white); }
+.title-card .title-hook > span { padding: 0; background: none; }
+@media (max-height: 520px) and (min-width: 560px) { .title-card { margin-bottom: 12px; padding: 5px 10px 6px; } }
+@media (max-width: 559px) { .title-card { margin-bottom: 16px; } }
+/* small phones (320-380px): the card and PRESS START stay on screen with air on the right */
+@media (max-width: 380px) {
+  .title-card { max-width: calc(100vw - 2 * var(--gutter) - 12px); margin-bottom: 20px; }
+  .title-card .title-hook { font-size: 15px; }
+  .ps-slab { font-size: 27px; }
+}
+/* the hook must stay the biggest words on screen at the first paint (it is static HTML, so it paints at once; Nov 28: smaller,
+   a cut-out letter of JOHN became the page's "largest paint", which waits for the fonts and the script, and phone Lighthouse
+   fell from 0.9+ to 0.66). Phones get a bigger hook. */
+@media (max-width: 559px) { .title-card .title-hook { font-size: 17px; line-height: 1.4; max-width: none; } }
+@media (max-width: 380px) { .title-card .title-hook { font-size: 17px; } }
