@@ -41,6 +41,9 @@ jobs:
             reqs.sort((x, y) => y.networkEndTime - x.networkEndTime).slice(0, 6).forEach((q) => console.log(`  late request: ${Math.round(q.networkEndTime)} ms ${Math.round((q.transferSize || 0) / 1024)} KB ${q.url.slice(-70)}`));
             for (const k of ["bootup-time", "mainthread-work-breakdown", "render-blocking-resources", "unused-javascript", "total-byte-weight"]) if (a[k]) console.log(`  ${k}: ${a[k].displayValue || a[k].score}`);
           ' "$PWD/$f"; done
+      - name: Which element paints last on the title (largest-paint probe)
+        if: failure()
+        run: node .github/scripts/lcp-probe.mjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
