@@ -108,8 +108,8 @@ export const resume = {
         'Reduced serious false alarms from 5,022 to 710 across 30 public tables by tracing to “NA” codes and blank cells, while catching every planted error'
       ],
       bestStat: '199 / 201',
-      live: 'https://ricepillow3000.github.io/Arcas-Excel-Tool/',
-      repo: 'https://github.com/ricepillow3000/Arcas-Excel-Tool'
+      live: 'https://ricepillow3000.github.io/Arcas/',
+      repo: 'https://github.com/ricepillow3000/Arcas'
     }
   ],
 
