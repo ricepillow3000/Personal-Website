@@ -85,7 +85,7 @@ test('case file opens a dossier with objectives, loot and live links', async ({ 
   const modal = page.locator('#modal');
   await expect(modal).toBeVisible();
   await expect(modal).toContainText('199 of 201 planted errors caught');
-  await expect(modal.locator('a[href*="Arcas-Excel-Tool"]')).toHaveCount(2);
+  await expect(modal.locator('a[href*="Arcas"]')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(modal).toBeHidden();
   // just opening the file does NOT clear the case
@@ -93,7 +93,7 @@ test('case file opens a dossier with objectives, loot and live links', async ({ 
 });
 
 test('a case is CLEARED only after visiting its project link and coming back', async ({ page, context }) => {
-  await context.route(/Arcas-Excel-Tool/, (r) => r.fulfill({ body: 'project page' }));
+  await context.route(/\/Arcas/, (r) => r.fulfill({ body: 'project page' }));
   await page.goto('/#/missions');
   await page.locator('.poster[data-mission="arcas"]').click();
   const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('#modal a[data-clear]').first().click()]);
@@ -1897,7 +1897,7 @@ test('under the loading screen only the title hook can be the largest paint: the
   await expect(page.locator('#hudDate')).toHaveCSS('visibility', 'visible'); // and shows the moment the station opens
 });
 
-test('project links use the repos\' current names (Nov 28: renamed to Meliona-Risk-Engine and Arcas-Excel-Tool; GitHub Pages does not forward the old ARCAS demo address)', async ({ page }) => {
+test('project links use the repos\' current names (Nov 30: renamed to Meliona and Arcas; GitHub Pages does not forward the old ARCAS demo address)', async ({ page }) => {
   const links = async (id) => {
     await page.goto('/#/missions');
     await page.locator(`.poster[data-mission="${id}"]`).click();
@@ -1905,9 +1905,16 @@ test('project links use the repos\' current names (Nov 28: renamed to Meliona-Ri
     return page.locator('#modal a[href]').evaluateAll((as) => as.map((a) => a.href));
   };
   const arcas = await links('arcas');
-  expect(arcas).toContain('https://ricepillow3000.github.io/Arcas-Excel-Tool/');
-  expect(arcas).toContain('https://github.com/ricepillow3000/Arcas-Excel-Tool');
+  expect(arcas).toContain('https://ricepillow3000.github.io/Arcas/');
+  expect(arcas).toContain('https://github.com/ricepillow3000/Arcas');
   const meliona = await links('meliona');
-  expect(meliona).toContain('https://github.com/ricepillow3000/Meliona-Risk-Engine');
-  expect([...arcas, ...meliona].filter((h) => /excel-anomaly-hunter|Summer-2026-Quant-Project/.test(h))).toEqual([]);
+  expect(meliona).toContain('https://github.com/ricepillow3000/Meliona');
+  expect([...arcas, ...meliona].filter((h) => /excel-anomaly-hunter|Summer-2026-Quant-Project|Arcas-Excel-Tool|Meliona-Risk-Engine/.test(h))).toEqual([]);
+});
+
+test('the PDF resume links to the projects by their current names', async ({ request }) => {
+  const pdf = (await (await request.get('/assets/John_Nguyen_Resume.pdf')).body()).toString('latin1');
+  const uris = [...pdf.matchAll(/\/URI\s*\(([^)]*)\)/g)].map((m) => m[1].replace(/\\([0-7]{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8))));
+  expect(uris).toContain('https://ricepillow3000.github.io/Arcas/');
+  expect(uris.filter((u) => /excel-anomaly-hunter|Arcas-Excel-Tool|Meliona-Risk-Engine/.test(u))).toEqual([]);
 });
