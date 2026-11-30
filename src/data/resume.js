@@ -78,7 +78,7 @@ export const resume = {
         'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write 7,700+ lines of Python, validated by five checks: lint, security scan, and three test suites, across six GitHub Actions workflows'
       ],
       live: 'https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/',
-      repo: 'https://github.com/ricepillow3000/Meliona-Risk-Engine'
+      repo: 'https://github.com/ricepillow3000/Meliona'
     },
     {
       id: 'arcas',
