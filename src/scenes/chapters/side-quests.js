@@ -13,7 +13,7 @@ export default function sideQuests() {
   for (let i = 0; i < n; i++) d += ` C ${i % 2 ? 90 : 10} ${i * 100 + 35}, ${i % 2 ? 10 : 90} ${i * 100 + 65}, 50 ${i * 100 + 100}`;
   return {
     title: 'SIDE QUESTS',
-    html: `${watermark('ROUTE')}${back}${head('SIDE QUESTS', 'Not everything I learned came from a keyboard.')}
+    html: `${watermark('ROUTE')}${back}${head('SIDE QUESTS', 'Every job taught me something, in code and on the floor.')}
       <div class="route" style="--n:${n}">
         <svg class="route-line" viewBox="0 0 100 ${n * 100}" preserveAspectRatio="none" aria-hidden="true">
           <path class="route-under" d="${d}" pathLength="1"/><path class="route-dash" d="${d}"/>

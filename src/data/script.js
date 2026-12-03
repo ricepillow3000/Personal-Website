@@ -7,7 +7,7 @@ export const menuTeasers = {
   missions: 'Two projects · the story behind each',
   skills: 'Nine skills, each one proved',
   stats: 'Who I am · why this site exists',
-  'side-quests': 'Jobs and teams beyond the keyboard',
+  'side-quests': 'Jobs and teams, on screen and off',
   different: 'Four things I do differently',
   contact: 'LinkedIn · email · GitHub · PDF',
   system: 'Quick View · PDF · sound · achievements'

@@ -290,6 +290,16 @@ test('no old number is left anywhere in the built site (1 skipped, 171 bugs, 70 
   expect(text).not.toMatch(/1 skipped|171 bugs|across 70 guards|Sparrow/);
 });
 
+test('the jobs chapter fits an AI job and a restaurant job, not only work away from the keyboard', async () => {
+  const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+  const text = walk('dist').filter((f) => /\.js$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+  expect(text).not.toMatch(/beyond the keyboard|came from a keyboard/);
+  expect(text).toContain('Every job taught me something, in code and on the floor.');
+  expect(text).toContain('Jobs and teams, on screen and off');
+  expect(text).toContain('security rules my guard checks on every change');
+  expect(text).not.toContain('tests pass before any fix is kept');
+});
+
 test('the downloadable resume PDF is one page and has no phone number', async () => {
   const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
   expect(text).toContain('Nguyen'); // the reader really found text

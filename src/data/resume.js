@@ -168,7 +168,7 @@ export const resume = {
         'Reduced GitHub Actions usage to 550 of 2,000 free monthly minutes by measuring actual run times and identifying the largest job, which used 170 minutes instead of the estimated 1,440',
         'Secured a robotics learning portal by building a GitHub guard that scans package lists for exposed keys, checks 8 security rules on every code change, and uses 0 AI tokens'
       ],
-      stat: ['651', 'tests pass before any fix is kept'],
+      stat: ['8', 'security rules my guard checks on every change'],
       lesson: 'I measure the real numbers instead of trusting my estimates.'
     },
     {
