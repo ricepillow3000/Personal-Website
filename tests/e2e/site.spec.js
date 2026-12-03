@@ -302,11 +302,26 @@ test('the jobs chapter fits an AI job and a restaurant job, not only work away f
   expect(text).not.toContain('instead of trusting my estimates');
 });
 
+test('every job card shows how I did it, from my resume, between the number and the reward', async ({ page }) => {
+  await page.goto('/#/side-quests');
+  const how = page.locator('.stop .stop-how');
+  await expect(how).toHaveCount(3);
+  await expect(how.nth(0)).toContainText('Ran 7 weekly rounds, then pitched a contactless sampling plan with geofence ads.');
+  await expect(how.nth(1)).toContainText('Scans package lists for exposed keys on every code change.');
+  await expect(how.nth(2)).toContainText('Taught the service routine to each new server as the shift ran.');
+  for (let i = 0; i < 3; i++) {
+    const card = page.locator('.stop-card').nth(i);
+    const y = async (sel) => (await card.locator(sel).boundingBox()).y;
+    expect(await y('.stop-stat')).toBeLessThan(await y('.stop-how'));
+    expect(await y('.stop-how')).toBeLessThan(await y('.lesson'));
+  }
+});
+
 test('every job card ends on a real result from my resume, not a promise', async () => {
   const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
   const text = walk('dist').filter((f) => /\.js$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
   expect(text).toContain('Pitched 3 high-traffic spots after finding the commuter crowd everyone else missed.');
-  expect(text).toContain('Kept July 4th, the club’s busiest day, running by teaching the routine to each new server mid-shift.');
+  expect(text).toContain('Kept July 4th, the club’s busiest day of the year, running with a section of brand-new servers and temps.');
   expect(text).not.toContain('I can turn five opinions into one plan');
   expect(text).not.toContain('I onboard people fast, under real pressure.');
 });
