@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { inflateSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 import { PANELS } from '../../src/fx/station.js'; // (the ceiling lamps' places in the station picture: the signs must hang clear of them)
 
 /* Any US-style phone number, e.g. (555) 123-4567, 555-123-4567, 555.123.4567. No real digits live in this repo. */
@@ -280,36 +280,50 @@ test('no phone number anywhere in the built site', async () => {
   expect(text).not.toMatch(PHONE);
 });
 
-/* Reads every text string out of a PDF's compressed content streams. */
-function pdfText(path) {
-  const buf = readFileSync(path);
-  const raw = buf.toString('latin1');
-  let out = '';
-  const re = /stream\r?\n/g;
-  let m;
-  while ((m = re.exec(raw))) {
-    const start = m.index + m[0].length;
-    const end = raw.indexOf('endstream', start);
-    if (end < 0) break;
-    let data;
-    try {
-      data = inflateSync(buf.subarray(start, end)).toString('latin1');
-    } catch {
-      continue;
-    }
-    for (const x of data.matchAll(/\(((?:\\.|[^\\)])*)\)/g)) out += x[1].replace(/\\(.)/g, '$1');
-    for (const x of data.matchAll(/<([0-9A-Fa-f\s]+)>/g)) {
-      const h = x[1].replace(/\s/g, '');
-      for (let i = 0; i + 1 < h.length; i += 2) out += String.fromCharCode(parseInt(h.slice(i, i + 2), 16));
-    }
-  }
-  return out;
-}
+/* The resume PDF's words, read the way a person reads them (poppler's pdftotext; the PDF's fonts hide the letters from a raw reader). */
+const pdfText = (path) => execFileSync('pdftotext', [path, '-'], { encoding: 'utf8' });
+const squash = (t) => t.replace(/\s+/g, '');
 
-test('the downloadable resume PDF has no phone number', async () => {
+test('the downloadable resume PDF is one page and has no phone number', async () => {
   const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
   expect(text).toContain('Nguyen'); // the reader really found text
   expect(text).not.toMatch(PHONE);
+  expect(text.split('\f').length - 1).toBe(1);
+});
+
+test('the PDF resume names my SwayForm job, never The Sparrow, and still says 21 data checks', async () => {
+  const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
+  expect(text).toContain('SwayForm');
+  expect(text).toContain('AI Solutions Engineer');
+  expect(text).toContain('651 tests pass');
+  expect(text).toContain('550 of 2,000 free monthly minutes');
+  expect(text).toContain('21 data checks');
+  expect(text).not.toMatch(/Sparrow/i);
+});
+
+test('every Quick View bullet and skill is word for word in the PDF resume', async ({ page }) => {
+  const pdf = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
+  await page.goto('/#/quick');
+  const lines = await page.locator('#paper li').allInnerTexts();
+  expect(lines.length).toBeGreaterThan(20);
+  expect(lines.filter((l) => !pdf.includes(squash(l)))).toEqual([]);
+});
+
+test('my newest job is SwayForm (AI Solutions Engineer) on the side quests page and in Quick View, and The Sparrow is gone', async ({ page }) => {
+  await page.goto('/#/side-quests');
+  const stops = page.locator('.stop');
+  await expect(stops).toHaveCount(3);
+  await expect(stops.nth(1)).toContainText('AI Solutions Engineer');
+  await expect(stops.nth(1)).toContainText('SwayForm');
+  await expect(stops.nth(1)).toContainText('651');
+  await expect(page.locator('#page')).not.toContainText(/Sparrow|Food server/i);
+  await page.goto('/#/quick');
+  const paper = page.locator('#paper');
+  await expect(paper).toContainText('SwayForm — AI Solutions Engineer');
+  await expect(paper).toContainText('all 651 tests pass');
+  await expect(paper).toContainText('550 of 2,000 free monthly minutes');
+  await expect(paper).toContainText('21 data checks');
+  await expect(paper).not.toContainText(/Sparrow|Food server/i);
 });
 
 test('a corrupted or hostile save can never crash the site or inject markup', async ({ page }) => {
@@ -1916,5 +1930,6 @@ test('the PDF resume links to the projects by their current names', async ({ req
   const pdf = (await (await request.get('/assets/John_Nguyen_Resume.pdf')).body()).toString('latin1');
   const uris = [...pdf.matchAll(/\/URI\s*\(([^)]*)\)/g)].map((m) => m[1].replace(/\\([0-7]{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8))));
   expect(uris).toContain('https://ricepillow3000.github.io/Arcas/');
+  expect(uris).toContain('https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/');
   expect(uris.filter((u) => /excel-anomaly-hunter|Arcas-Excel-Tool|Meliona-Risk-Engine/.test(u))).toEqual([]);
 });

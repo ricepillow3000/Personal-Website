@@ -74,7 +74,7 @@ export const resume = {
       // word for word from the PDF resume (Quick View shows these)
       resume: [
         'Designed and launched a public web app to estimate how a portfolio of stocks, ETFs, FX, or futures could lose in a bad year, using 10,000 simulated years of live data from Yahoo Finance',
-        'Created more than 300 test cases and a live-data audit to cross-verify risk engine results; in October 2026 runs, 727 of 728 checks passed, 1 skipped',
+        'Created more than 300 test cases and a live-data audit to cross-verify risk engine results; October 2026 runs, 727 of 728 checks passed, 1 skipped',
         'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write 7,700+ lines of Python, validated by five checks: lint, security scan, and three test suites, across six GitHub Actions workflows'
       ],
       live: 'https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/',
@@ -147,10 +147,27 @@ export const resume = {
       ],
       resume: [
         "Coordinated 35 assignments across seven weekly rounds for a five-person team, addressing customer segments, channels, value proposition, revenue, key activities, and costs; integrated team members' prior ideas",
-        'Spearheaded a shift to commuters after uncovering missed parking deck opportunities; pitched three high-traffic locations and a contactless sampling plan with geofence advertising'
+        'Led a shift to commuters after uncovering missed parking deck opportunities; pitched three high-traffic locations and a contactless sampling plan with geofence advertising'
       ],
       stat: ['35', 'assignments run for a 5-person team'],
       lesson: 'I can turn five opinions into one plan, and change course when the data says so.'
+    },
+    {
+      title: 'AI Solutions Engineer',
+      place: 'SwayForm',
+      dates: 'Nov 2026 — Present',
+      did: [
+        'Repaired a security vulnerability on day one without manual steps, and kept every fix only after all 651 tests passed.',
+        'Detected all five planted attacks and disclosed three hidden access gaps with 32 regression checks, each failing before its fix.',
+        'Brought GitHub Actions use down to 550 of 2,000 free monthly minutes by measuring real run times.'
+      ],
+      resume: [
+        'Repaired a security vulnerability on day one without manual steps. Configured GitHub Action Guard to check every code change and retain fixes only after all 651 tests pass',
+        'Detected all five planted attacks and disclosed three hidden access gaps by writing 32 regression checks, each failing before its corresponding fix, and completing two independent review rounds',
+        'Reduced GitHub Actions usage to 550 of 2,000 free monthly minutes by measuring actual run times and identifying the largest job, which used 170 minutes instead of the estimated 1,440'
+      ],
+      stat: ['651', 'tests pass before any fix is kept'],
+      lesson: 'I measure the real numbers instead of trusting my estimates.'
     },
     {
       title: 'Banquet Server',
@@ -167,21 +184,12 @@ export const resume = {
       org: 'Dunwoody Country Club Inc',
       stat: ['5', 'new servers and temps led on July 4th'], // (the bullet above no longer repeats it)
       lesson: 'I onboard people fast, under real pressure.'
-    },
-    {
-      title: 'Food Server',
-      place: 'The Sparrow',
-      dates: 'May 2025 — Aug 2025',
-      did: ['Mentored new hires on menu, POS and table flow while running a full section, and was recognized in six positive Google reviews from guests.'],
-      resume: ['Mentored new hires on menu, POS, and table flow while managing a full section; recognized in six positive Google reviews from guests'],
-      stat: ['6', 'positive Google reviews recognized me'],
-      lesson: 'I stay calm and friendly in front of real customers.'
     }
   ],
 
   funFacts: ['I play drums (200+ BPM on a good day).', 'I love Pierce The Veil.', 'Genuinely scared of bees and wasps.'],
 
-  skillsLine: ['Python', 'JavaScript', 'Flask', 'Docker', 'Git', 'GitHub Actions (CI/CD)', 'Claude Code (multi-agent workflows)', 'AI Evaluation', 'Testing / QA'],
+  skillsLine: ['Python', 'JavaScript', 'Flask', 'Docker', 'Git', 'GitHub Actions (CI/CD)', 'Claude Code (multi-agent workflows)', 'AI Evaluation'],
 
   analytics: { goatcounter: '' } // e.g. 'johnnguyen' → https://johnnguyen.goatcounter.com/count
 };

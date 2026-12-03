@@ -21,7 +21,7 @@ export const chapterLoot = {
   stats: ['My degree', 'Why this site', 'Off the record'],
   missions: ['Meliona', 'ARCAS', 'The story of each'],
   skills: ['Nine skills', 'Ranked out of 10', 'Where each was proved'],
-  'side-quests': ['Team leader', 'Banquet server', 'Food server'],
+  'side-quests': ['Team leader', 'AI Solutions Engineer', 'Banquet server'],
   different: ['How I ship', 'How I test', 'How I lead'],
   contact: ['LinkedIn', 'Email', 'Resume PDF']
 };
