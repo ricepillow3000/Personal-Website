@@ -296,8 +296,10 @@ test('the jobs chapter fits an AI job and a restaurant job, not only work away f
   expect(text).not.toMatch(/beyond the keyboard|came from a keyboard/);
   expect(text).toContain('Every job taught me something, in code and on the floor.');
   expect(text).toContain('Jobs and teams, on screen and off');
-  expect(text).toContain('security rules my guard checks on every change');
+  expect(text).toContain('security checks on every code change');
   expect(text).not.toContain('tests pass before any fix is kept');
+  expect(text).toContain('Secured a robotics learning portal with a GitHub guard that uses 0 AI tokens.');
+  expect(text).not.toContain('instead of trusting my estimates');
 });
 
 test('the downloadable resume PDF is one page and has no phone number', async () => {
@@ -333,7 +335,8 @@ test('my newest job is SwayForm (AI Solutions Engineer) on the side quests page 
   await expect(stops).toHaveCount(3);
   await expect(stops.nth(1)).toContainText('AI Solutions Engineer');
   await expect(stops.nth(1)).toContainText('SwayForm');
-  await expect(stops.nth(1)).toContainText('651');
+  await expect(stops.nth(1)).toContainText('security checks on every code change');
+  await expect(stops.nth(1)).toContainText('Secured a robotics learning portal');
   await expect(page.locator('#page')).not.toContainText(/Sparrow|Food server/i);
   await page.goto('/#/quick');
   const paper = page.locator('#paper');
