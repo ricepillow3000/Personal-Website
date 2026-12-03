@@ -149,6 +149,7 @@ export const resume = {
         "Coordinated 35 assignments across 7 weekly rounds for a 5-person team, addressing customer segments, channels, value proposition, revenue, key activities, and costs; integrated team members' prior ideas",
         'Led a shift to commuters after uncovering missed parking deck opportunities; pitched 3 high-traffic locations and a contactless sampling plan with geofence advertising'
       ],
+      how: 'Ran 7 weekly rounds, then pitched a contactless sampling plan with geofence ads.',
       stat: ['35', 'assignments run for a 5-person team'],
       lesson: 'Pitched 3 high-traffic spots after finding the commuter crowd everyone else missed.'
     },
@@ -168,6 +169,7 @@ export const resume = {
         'Reduced GitHub Actions usage to 550 of 2,000 free monthly minutes by measuring actual run times and identifying the largest job, which used 170 minutes instead of the estimated 1,440',
         'Secured a robotics learning portal by building a GitHub guard that scans package lists for exposed keys, checks 8 security rules on every code change, and uses 0 AI tokens'
       ],
+      how: 'Scans package lists for exposed keys on every code change.',
       stat: ['8', 'security checks on every code change'],
       lesson: 'Secured a robotics learning portal with a GitHub guard that uses 0 AI tokens.'
     },
@@ -182,8 +184,9 @@ export const resume = {
         "Led a section of 5 new servers and temporary workers on July 4th, the club's busiest day of the year, explaining the service routine to each one as the shift ran"
       ],
       org: 'Dunwoody Country Club Inc',
+      how: 'Taught the service routine to each new server as the shift ran.',
       stat: ['5', 'new servers and temps led on July 4th'], // (the bullet above no longer repeats it)
-      lesson: 'Kept July 4th, the club’s busiest day, running by teaching the routine to each new server mid-shift.'
+      lesson: 'Kept July 4th, the club’s busiest day of the year, running with a section of brand-new servers and temps.'
     }
   ],
 

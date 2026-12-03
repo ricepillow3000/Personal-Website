@@ -25,6 +25,7 @@ export default function sideQuests() {
             <div class="stop-card">
               <div class="stop-head"><span class="stop-title">${esc(q.title)}</span><span class="stop-meta">${esc(q.place)} · ${esc(q.dates)}</span></div>
               <p class="stop-stat"><b>${esc(q.stat[0])}</b><span>${esc(q.stat[1])}</span></p>
+              <p class="stop-how"><b>HOW</b> ${esc(q.how)}</p>
               <span class="lesson"><b class="ql-tag">REWARD ★</b><span class="ql-text">${esc(q.lesson)}</span></span>
               <span class="stop-clear${/present/i.test(q.dates) ? ' active' : ''}" aria-hidden="true">${/present/i.test(q.dates) ? 'ACTIVE' : 'CLEAR'}</span>
             </div></article>`
