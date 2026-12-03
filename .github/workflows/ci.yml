@@ -18,6 +18,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: PDF reader (the resume tests read the PDF's words with pdftotext)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npx playwright install --with-deps chromium
       - name: Build + end-to-end tests (desktop + phone)
         run: npm test
