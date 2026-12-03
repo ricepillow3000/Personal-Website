@@ -70,12 +70,12 @@ export const resume = {
         'Created 300+ test cases and a live-data audit to cross-verify the risk engine.',
         'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write the Python, every change gated by lint, a security scan and three test suites.'
       ],
-      loot: ['727 of 728 checks passed, 1 skipped', '7,700+ lines of Python', '6 GitHub Actions workflows', '5 checks on every change'],
+      loot: ['727 of 728 checks passed, 0 failed', '7,700+ lines of Python', '6 GitHub Actions workflows', '5 checks on every change'],
       // word for word from the PDF resume (Quick View shows these)
       resume: [
         'Designed and launched a public web app to estimate how a portfolio of stocks, ETFs, FX, or futures could lose in a bad year, using 10,000 simulated years of live data from Yahoo Finance',
-        'Created more than 300 test cases and a live-data audit to cross-verify risk engine results; October 2026 runs, 727 of 728 checks passed, 1 skipped',
-        'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write 7,700+ lines of Python, validated by five checks: lint, security scan, and three test suites, across six GitHub Actions workflows'
+        'Created more than 300 test cases and a live-data audit to cross-verify risk engine results; in October 2026 runs, 727 of 728 checks passed and 0 failed',
+        'Directed AI coding agents in a 3-role workflow (orchestrator, researcher, builder) to write 7,700+ lines of Python, validated by 5 checks: lint, security scan, and 3 test suites, across 6 GitHub Actions workflows'
       ],
       live: 'https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/',
       repo: 'https://github.com/ricepillow3000/Meliona'
@@ -83,7 +83,7 @@ export const resume = {
     {
       id: 'arcas',
       name: 'Excel Add-in',
-      resumeTitle: 'Excel Add-in (ARCAS)',
+      resumeTitle: 'Excel Add-in (Arcas)',
       target: 'ARCAS',
       grade: 'S',
       status: 'LIVE',
@@ -99,12 +99,12 @@ export const resume = {
       ],
       objectives: [
         'Built and launched a Windows Excel add-in with 21 data checks, plain-language explanations for flagged cells, and suggested fixes, powered by a Python Flask REST API and a JavaScript (Office.js) task pane.',
-        'Wrote automated tests covering every safety guard, plus mutation tests that plant 171 bugs across 70 guards to verify detection.'
+        'Wrote automated tests covering every safety guard, plus mutation tests that plant 868 bugs across 481 guards to verify detection.'
       ],
       loot: ['199 of 201 planted errors caught', 'Serious false alarms 5,022 → 710 (−86%)', '1,700+ automated tests', '42 unseen test sheets'],
       resume: [
         'Built and launched a Windows Excel add-in with 21 data checks, plain-language explanations for flagged cells, and suggested fixes, powered by a Python Flask REST API and JavaScript (Office.js) task pane',
-        'Detected 199 of 201 planted errors across 42 unseen test sheets; wrote 1,700+ automated tests covering every safety guard, plus mutation tests deliberately planting 171 bugs across 70 guards to verify detection',
+        'Detected 199 of 201 planted errors across 42 unseen test sheets; wrote 1,700+ automated tests covering every safety guard, plus mutation tests deliberately planting 868 bugs across 481 guards to verify detection',
         'Reduced serious false alarms from 5,022 to 710 across 30 public tables by tracing to “NA” codes and blank cells, while catching every planted error'
       ],
       bestStat: '199 / 201',
@@ -146,8 +146,8 @@ export const resume = {
         'Spearheaded a pivot to commuters after spotting missed parking-deck opportunities, then pitched three high-traffic locations and a contactless sampling plan with geofence advertising.'
       ],
       resume: [
-        "Coordinated 35 assignments across seven weekly rounds for a five-person team, addressing customer segments, channels, value proposition, revenue, key activities, and costs; integrated team members' prior ideas",
-        'Led a shift to commuters after uncovering missed parking deck opportunities; pitched three high-traffic locations and a contactless sampling plan with geofence advertising'
+        "Coordinated 35 assignments across 7 weekly rounds for a 5-person team, addressing customer segments, channels, value proposition, revenue, key activities, and costs; integrated team members' prior ideas",
+        'Led a shift to commuters after uncovering missed parking deck opportunities; pitched 3 high-traffic locations and a contactless sampling plan with geofence advertising'
       ],
       stat: ['35', 'assignments run for a 5-person team'],
       lesson: 'I can turn five opinions into one plan, and change course when the data says so.'
@@ -158,13 +158,15 @@ export const resume = {
       dates: 'Nov 2026 — Present',
       did: [
         'Repaired a security vulnerability on day one without manual steps, and kept every fix only after all 651 tests passed.',
-        'Detected all five planted attacks and disclosed three hidden access gaps with 32 regression checks, each failing before its fix.',
-        'Brought GitHub Actions use down to 550 of 2,000 free monthly minutes by measuring real run times.'
+        'Detected all 5 planted attacks and disclosed 3 hidden access gaps with 32 regression checks, each failing before its fix.',
+        'Brought GitHub Actions use down to 550 of 2,000 free monthly minutes by measuring real run times.',
+        'Secured a robotics learning portal with a GitHub guard that scans package lists for exposed keys and checks 8 security rules on every code change, using 0 AI tokens.'
       ],
       resume: [
         'Repaired a security vulnerability on day one without manual steps. Configured GitHub Action Guard to check every code change and retain fixes only after all 651 tests pass',
-        'Detected all five planted attacks and disclosed three hidden access gaps by writing 32 regression checks, each failing before its corresponding fix, and completing two independent review rounds',
-        'Reduced GitHub Actions usage to 550 of 2,000 free monthly minutes by measuring actual run times and identifying the largest job, which used 170 minutes instead of the estimated 1,440'
+        'Detected all 5 planted attacks and disclosed 3 hidden access gaps by writing 32 regression checks, each failing before its corresponding fix, and completing 2 independent review rounds',
+        'Reduced GitHub Actions usage to 550 of 2,000 free monthly minutes by measuring actual run times and identifying the largest job, which used 170 minutes instead of the estimated 1,440',
+        'Secured a robotics learning portal by building a GitHub guard that scans package lists for exposed keys, checks 8 security rules on every code change, and uses 0 AI tokens'
       ],
       stat: ['651', 'tests pass before any fix is kept'],
       lesson: 'I measure the real numbers instead of trusting my estimates.'
@@ -174,12 +176,10 @@ export const resume = {
       place: 'Dunwoody Country Club',
       dates: 'Feb 2026 — Present',
       did: [
-        'On the club’s busiest day of the year, explained the service routine to each new hire as the shift ran.',
-        'Set up shortcuts and pre-placed supplies for accurate, on-time orders at 5 weekly banquets and private events.'
+        'On the club’s busiest day of the year, explained the service routine to each new hire as the shift ran.'
       ],
       resume: [
-        "Led a section of 5 new servers and temporary workers on July 4th, the club's busiest day of the year, explaining the service routine to each one as the shift ran",
-        'Established shortcuts and pre-placed supplies to ensure accurate, on-time orders for 5 weekly banquets and private events'
+        "Led a section of 5 new servers and temporary workers on July 4th, the club's busiest day of the year, explaining the service routine to each one as the shift ran"
       ],
       org: 'Dunwoody Country Club Inc',
       stat: ['5', 'new servers and temps led on July 4th'], // (the bullet above no longer repeats it)
