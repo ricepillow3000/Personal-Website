@@ -150,7 +150,7 @@ export const resume = {
         'Led a shift to commuters after uncovering missed parking deck opportunities; pitched 3 high-traffic locations and a contactless sampling plan with geofence advertising'
       ],
       stat: ['35', 'assignments run for a 5-person team'],
-      lesson: 'I can turn five opinions into one plan, and change course when the data says so.'
+      lesson: 'Pitched 3 high-traffic spots after finding the commuter crowd everyone else missed.'
     },
     {
       title: 'AI Solutions Engineer',
@@ -183,7 +183,7 @@ export const resume = {
       ],
       org: 'Dunwoody Country Club Inc',
       stat: ['5', 'new servers and temps led on July 4th'], // (the bullet above no longer repeats it)
-      lesson: 'I onboard people fast, under real pressure.'
+      lesson: 'Kept July 4th, the club’s busiest day, running by teaching the routine to each new server mid-shift.'
     }
   ],
 

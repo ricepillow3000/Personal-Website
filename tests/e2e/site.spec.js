@@ -302,6 +302,15 @@ test('the jobs chapter fits an AI job and a restaurant job, not only work away f
   expect(text).not.toContain('instead of trusting my estimates');
 });
 
+test('every job card ends on a real result from my resume, not a promise', async () => {
+  const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+  const text = walk('dist').filter((f) => /\.js$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+  expect(text).toContain('Pitched 3 high-traffic spots after finding the commuter crowd everyone else missed.');
+  expect(text).toContain('Kept July 4th, the club’s busiest day, running by teaching the routine to each new server mid-shift.');
+  expect(text).not.toContain('I can turn five opinions into one plan');
+  expect(text).not.toContain('I onboard people fast, under real pressure.');
+});
+
 test('the downloadable resume PDF is one page and has no phone number', async () => {
   const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
   expect(text).toContain('Nguyen'); // the reader really found text
