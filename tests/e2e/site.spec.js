@@ -142,7 +142,7 @@ test('deep links open sections directly, and Esc returns to the board', async ({
 test('Quick View has the real PDF, and the PDF is served', async ({ page, request }) => {
   await page.goto('/#/quick');
   await expect(page.locator('#paper')).toContainText('Georgia State University');
-  await expect(page.locator('#paper')).toContainText('727 of 728 checks passed, 1 skipped'); // (Nov 25, John: the one check was skipped, not failed)
+  await expect(page.locator('#paper')).toContainText('727 of 728 checks passed and 0 failed'); // (Dec 3: the 1 was a warning, not a skip or a fail)
   const href = await page.locator('#quickPdf').getAttribute('href');
   const res = await request.get(`/${href}`);
   expect(res.status()).toBe(200);
@@ -284,6 +284,12 @@ test('no phone number anywhere in the built site', async () => {
 const pdfText = (path) => execFileSync('pdftotext', [path, '-'], { encoding: 'utf8' });
 const squash = (t) => t.replace(/\s+/g, '');
 
+test('no old number is left anywhere in the built site (1 skipped, 171 bugs, 70 guards)', async () => {
+  const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+  const text = walk('dist').filter((f) => /\.(html|js|json)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+  expect(text).not.toMatch(/1 skipped|171 bugs|across 70 guards|Sparrow/);
+});
+
 test('the downloadable resume PDF is one page and has no phone number', async () => {
   const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
   expect(text).toContain('Nguyen'); // the reader really found text
@@ -297,14 +303,16 @@ test('the PDF resume names my SwayForm job, never The Sparrow, and still says 21
   expect(text).toContain('AI Solutions Engineer');
   expect(text).toContain('651 tests pass');
   expect(text).toContain('550 of 2,000 free monthly minutes');
+  expect(text).toContain('uses 0 AI tokens');
+  expect(text).toContain('Excel Add-in (Arcas)');
   expect(text).toContain('21 data checks');
-  expect(text).not.toMatch(/Sparrow/i);
+  expect(text).not.toMatch(/Sparrow|1 skipped|171 bugs/i);
 });
 
 test('every Quick View bullet and skill is word for word in the PDF resume', async ({ page }) => {
   const pdf = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   await page.goto('/#/quick');
-  const lines = await page.locator('#paper li').allInnerTexts();
+  const lines = await page.locator('#paper li, #paper .paper-body h3 a').allInnerTexts();
   expect(lines.length).toBeGreaterThan(20);
   expect(lines.filter((l) => !pdf.includes(squash(l)))).toEqual([]);
 });
@@ -322,6 +330,7 @@ test('my newest job is SwayForm (AI Solutions Engineer) on the side quests page 
   await expect(paper).toContainText('SwayForm — AI Solutions Engineer');
   await expect(paper).toContainText('all 651 tests pass');
   await expect(paper).toContainText('550 of 2,000 free monthly minutes');
+  await expect(paper).toContainText('uses 0 AI tokens');
   await expect(paper).toContainText('21 data checks');
   await expect(paper).not.toContainText(/Sparrow|Food server/i);
 });
