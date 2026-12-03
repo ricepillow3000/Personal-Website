@@ -143,15 +143,15 @@ export const resume = {
       dates: 'Aug 2026 — Present',
       did: [
         'Coordinated the team’s assignments across seven weekly rounds.',
-        'Spearheaded a pivot to commuters after spotting missed parking-deck opportunities, then pitched three high-traffic locations and a contactless sampling plan with geofence advertising.'
+        'Won the whole team over to a commuter pivot after spotting missed parking-deck opportunities, then pitched three high-traffic locations and a contactless sampling plan with geofence advertising.'
       ],
       resume: [
         "Coordinated 35 assignments across 7 weekly rounds for a 5-person team, addressing customer segments, channels, value proposition, revenue, key activities, and costs; integrated team members' prior ideas",
-        'Led a shift to commuters after uncovering missed parking deck opportunities; pitched 3 high-traffic locations and a contactless sampling plan with geofence advertising'
+        'Won the whole team over to a commuter pivot after uncovering missed parking deck opportunities; pitched 3 high-traffic locations and a contactless sampling plan with geofence advertising'
       ],
-      how: 'Ran 7 weekly rounds, then pitched a contactless sampling plan with geofence ads.',
+      how: 'Ran 7 weekly rounds and found the parking-deck crowd everyone else missed.',
       stat: ['35', 'assignments run for a 5-person team'],
-      lesson: 'Pitched 3 high-traffic spots after finding the commuter crowd everyone else missed.'
+      lesson: 'Won the whole team over to a commuter pivot and pitched 3 high-traffic spots with geofence ads.'
     },
     {
       title: 'AI Solutions Engineer',
@@ -178,15 +178,15 @@ export const resume = {
       place: 'Dunwoody Country Club',
       dates: 'Feb 2026 — Present',
       did: [
-        'On the club’s busiest day of the year, explained the service routine to each new hire as the shift ran.'
+        'On the club’s busiest day of the year, served hundreds of guests while explaining the service routine to each new hire, and kept training new hires after.'
       ],
       resume: [
-        "Led a section of 5 new servers and temporary workers on July 4th, the club's busiest day of the year, explaining the service routine to each one as the shift ran"
+        "Led a section of 5 new servers and temporary workers serving hundreds of guests on July 4th, the club's busiest day of the year, explaining the service routine as the shift ran; continued training new hires afterward"
       ],
       org: 'Dunwoody Country Club Inc',
       how: 'Taught the service routine to each new server as the shift ran.',
       stat: ['5', 'new servers and temps led on July 4th'], // (the bullet above no longer repeats it)
-      lesson: 'Kept July 4th, the club’s busiest day of the year, running with a section of brand-new servers and temps.'
+      lesson: 'Served hundreds of guests on July 4th, the club’s busiest day, then kept training new hires after.'
     }
   ],
 
