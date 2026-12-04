@@ -38,6 +38,20 @@ test('title → PRESS START → THE PLAN: six chapters in order and a CONTINUE t
   expect(errors).toEqual([]);
 });
 
+test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));
+  await page.route((url) => url.pathname.startsWith('/Personal-Website/'), async (route) => {
+    const response = await route.fetch({ url: route.request().url().replace('/Personal-Website/', '/') });
+    await route.fulfill({ response });
+  });
+  await page.goto('/Personal-Website/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible();
+  await page.goto('/Personal-Website/#/side-quests');
+  await expect(page.locator('.stop-card').first()).toBeVisible();
+  expect(errors.filter((e) => !/open-meteo|ERR_TUNNEL|Failed to load resource/.test(e))).toEqual([]);
+});
+
 test('a page left open across an update still starts: a missing main file reloads the page once', async ({ page }) => {
   let failed = 0;
   await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (failed++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
