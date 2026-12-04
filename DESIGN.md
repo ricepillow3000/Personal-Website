@@ -571,3 +571,5 @@ Run after every design change; report results honestly.
 - Do the work automatically; don't stop for manual steps he didn't ask for.
 - Then give a simple summary a 6th grader can understand, with one easy visual.
 - Always prove it works, and say plainly what was not done and why.
+
+- **A page left open across an update recovers by itself (Dec 4, John: "works on my phone but not my laptop").** Every publish renames the site's files (`main-*.js`, each chapter's file) and deletes the old ones, and GitHub Pages lets a browser keep the old page for up to 10 minutes. A laptop tab opened before an update asked for the old names, got "not found" and froze, while the phone loaded fresh. A tiny script at the top of `app.html` now reloads the page once when a site file is missing (or a chapter fails to load), so the visitor lands on the new version in the same spot. It never loops: one reload per visit, held in sessionStorage. Three tests act it out (missing main file, missing chapter file, a file that stays missing).
