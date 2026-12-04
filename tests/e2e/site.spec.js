@@ -38,6 +38,30 @@ test('title → PRESS START → THE PLAN: six chapters in order and a CONTINUE t
   expect(errors).toEqual([]);
 });
 
+test('a page left open across an update still starts: a missing main file reloads the page once', async ({ page }) => {
+  let failed = 0;
+  await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (failed++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible({ timeout: 15000 });
+  expect(failed).toBe(2);
+});
+
+test('a page left open across an update still opens chapters: a missing chapter file reloads into that chapter', async ({ page }) => {
+  let failed = 0;
+  await page.route(/\/assets\/side-quests-[^/]+\.js$/, (route) => (failed++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/#/side-quests');
+  await expect(page.locator('.stop-card').first()).toBeVisible({ timeout: 15000 });
+  expect(failed).toBe(2);
+});
+
+test('a file that stays missing reloads only once, never in a loop', async ({ page }) => {
+  let tries = 0;
+  await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (tries++, route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await page.waitForTimeout(4000);
+  expect(tries).toBe(2);
+});
+
 test('old #/talk links land on the board', async ({ page }) => {
   await openBoard(page, '/#/talk');
 });
