@@ -25,7 +25,7 @@ export function installConsole() {
         '> orchestrator agent ....... online',
         '> researcher agent ......... online',
         '> builder agent ............ online',
-        '> risk engine checks ....... 727/728 passed, 0 failed',
+        '> risk engine checks ....... 0 of 832 failed',
         '> status ................... open to opportunities',
         '> achievement unlocked, Inspector'
       ];

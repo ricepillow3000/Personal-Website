@@ -67,15 +67,15 @@ export const resume = {
       objectives: [
         'Designed and launched a public web app that estimates how much a portfolio of stocks, ETFs, FX or futures could lose in a bad year.',
         'Runs 10,000 simulated years on live data from Yahoo Finance.',
-        'Created 300+ test cases and a live-data audit to cross-verify the risk engine.',
+        'Created 350+ test cases and a live-data audit to cross-verify the risk engine.',
         'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write the Python, every change gated by lint, a security scan and three test suites.'
       ],
-      loot: ['727 of 728 checks passed, 0 failed', '7,700+ lines of Python', '6 GitHub Actions workflows', '5 checks on every change'],
+      loot: ['0 of 832 checks failed', '8,000+ lines of Python', '7 GitHub Actions workflows', '5 checks on every change'],
       // word for word from the PDF resume (Quick View shows these)
       resume: [
         'Designed and launched a public web app to estimate how a portfolio of stocks, ETFs, FX, or futures could lose in a bad year, using 10,000 simulated years of live data from Yahoo Finance',
-        'Created more than 300 test cases and a live-data audit to cross-verify risk engine results; in October 2026 runs, 727 of 728 checks passed and 0 failed',
-        'Directed AI coding agents in a 3-role workflow (orchestrator, researcher, builder) to write 7,700+ lines of Python, validated by 5 checks: lint, security scan, and 3 test suites, across 6 GitHub Actions workflows'
+        'Created 350+ test cases and a live-data audit to cross-verify risk engine results; in the November 2026 run, 0 of 832 checks failed (831 passed, 1 known warning)',
+        'Directed AI coding agents in a 3-role workflow (orchestrator, researcher, builder) to write 8,000+ lines of Python, validated by 5 checks: lint, security scan, and 3 test suites, across 7 GitHub Actions workflows'
       ],
       live: 'https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/',
       repo: 'https://github.com/ricepillow3000/Meliona'
@@ -87,25 +87,25 @@ export const resume = {
       target: 'ARCAS',
       grade: 'S',
       status: 'LIVE',
-      dates: 'Sep 2026 — Present',
+      dates: 'Oct 2026 — Present',
       stack: ['Python', 'Flask', 'JavaScript', 'CI/CD'],
       brief: 'Finds the broken cells in your spreadsheet and explains them in plain English.',
       // the work story: from the repo (README, CLAUDE.md, docs/SYSTEMS-MAP.md)
       story: [
         ['SETUP', 'The longer I spent in Excel, the more boring it got. I did not want to keep worrying whether past data went in right or wrong. I wanted to look forward, so I built a checker to do it for me.'], // (Nov 22, John's own reason)
         ['TENSION', 'A checker that raises too many false alarms gets ignored, and on 30 real public tables mine raised thousands of them.'], // (Nov 25, John: no "cries wolf" idiom; simple words, the same "false alarms" as the loot and the resume)
-        ['PIVOT', 'I traced the false alarms to “NA” codes and blank cells that were never errors, and taught it the difference, without missing a single planted error.'],
+        ['PIVOT', 'I traced the false alarms to “NA” codes and blank cells that were never errors, and taught it the difference, without losing a planted error it caught before.'],
         ['LESSON', 'Test on data you have never seen. Blind tests on unseen tables found bugs my own tests missed.']
       ],
       objectives: [
-        'Built and launched a Windows Excel add-in with 21 data checks, plain-language explanations for flagged cells, and suggested fixes, powered by a Python Flask REST API and a JavaScript (Office.js) task pane.',
-        'Wrote automated tests covering every safety guard, plus mutation tests that plant 868 bugs across 481 guards to verify detection.'
+        'Built and launched a Windows Excel add-in (185 releases) that finds 8 kinds of mistakes, explains each flagged cell in plain words and suggests fixes, using a Python Flask REST API and a JavaScript (Office.js) task pane.',
+        'Wrote 1,700+ automated tests, plus mutation testing that plants 1,367 bugs across 480 guards to prove the tests catch each one.'
       ],
       loot: ['199 of 201 planted errors caught', 'Serious false alarms 5,022 → 710 (−86%)', '1,700+ automated tests', '42 unseen test sheets'],
       resume: [
-        'Built and launched a Windows Excel add-in with 21 data checks, plain-language explanations for flagged cells, and suggested fixes, powered by a Python Flask REST API and JavaScript (Office.js) task pane',
-        'Detected 199 of 201 planted errors across 42 unseen test sheets; wrote 1,700+ automated tests covering every safety guard, plus mutation tests deliberately planting 868 bugs across 481 guards to verify detection',
-        'Reduced serious false alarms from 5,022 to 710 across 30 public tables by tracing to “NA” codes and blank cells, while catching every planted error'
+        'Built and launched a Windows Excel add-in (185 releases) that finds 8 kinds of mistakes, explains each flagged cell in plain words, and suggests fixes, using a Python Flask REST API and Office.js',
+        'Detected 199 of 201 planted errors across 42 unseen test sheets; wrote 1,700+ automated tests, plus mutation testing that plants 1,367 bugs across 480 guards to prove the tests catch each one',
+        'Reduced serious false alarms from 5,022 to 710 across 30 public tables by treating R’s “NA” codes and scattered blanks as missing values, without losing a planted error it caught before'
       ],
       bestStat: '199 / 201',
       live: 'https://ricepillow3000.github.io/Arcas/',
@@ -158,19 +158,19 @@ export const resume = {
       place: 'SwayForm',
       dates: 'Nov 2026 — Present',
       did: [
-        'Repaired a security vulnerability on day one without manual steps, and kept every fix only after all 651 tests passed.',
-        'Detected all 5 planted attacks and disclosed 3 hidden access gaps with 32 regression checks, each failing before its fix.',
-        'Brought GitHub Actions use down to 550 of 2,000 free monthly minutes by measuring real run times.',
-        'Secured a robotics learning portal with a GitHub guard that scans package lists for exposed keys and checks 8 security rules on every code change, using 0 AI tokens.'
+        'Blocked 3 ways students could cheat quizzes by moving grading and timing to the server.',
+        'Built a GitHub guard that scans every push for 11 kinds of leaked keys and risky packages, using 0 AI tokens.',
+        'Closed 7 ways a workflow could hand the team’s keys to outside code, each caught by its own test.',
+        'Keeps an automatic package fix only after all 700+ tests pass.'
       ],
       resume: [
-        'Repaired a security vulnerability on day one without manual steps. Configured GitHub Action Guard to check every code change and retain fixes only after all 651 tests pass',
-        'Detected all 5 planted attacks and disclosed 3 hidden access gaps by writing 32 regression checks, each failing before its corresponding fix, and completing 2 independent review rounds',
-        'Reduced GitHub Actions usage to 550 of 2,000 free monthly minutes by measuring actual run times and identifying the largest job, which used 170 minutes instead of the estimated 1,440',
-        'Secured a robotics learning portal by building a GitHub guard that scans package lists for exposed keys, checks 8 security rules on every code change, and uses 0 AI tokens'
+        'Blocked 3 ways students could cheat quizzes (faked scores, skipped 15-minute retry waits, early lab unlocks) by moving grading and timing to the server, confirmed by 2 independent review rounds',
+        'Secured a robotics learning portal by building a GitHub guard that scans every push on every branch for 11 kinds of leaked keys and risky packages, using 0 AI tokens',
+        'Closed 7 ways a workflow could hand the team’s keys to outside code after a reviewer found them, each now caught by its own planted test',
+        'Set the guard to keep an automatic package fix only after all 700+ tests pass, and to report Actions use nightly, at 466 of the team’s 1,600-minute monthly budget'
       ],
-      how: 'Scans package lists for exposed keys on every code change.',
-      stat: ['8', 'security checks on every code change'],
+      how: 'Scans every push on every branch for leaked keys and risky packages.',
+      stat: ['11', 'kinds of leaked keys caught on every push'],
       lesson: 'Secured a robotics learning portal with a GitHub guard that uses 0 AI tokens.'
     },
     {
@@ -192,7 +192,7 @@ export const resume = {
 
   funFacts: ['I play drums (200+ BPM on a good day).', 'I love Pierce The Veil.', 'Genuinely scared of bees and wasps.'],
 
-  skillsLine: ['Python', 'JavaScript', 'Flask', 'Docker', 'Git', 'GitHub Actions (CI/CD)', 'Claude Code (multi-agent workflows)', 'AI Evaluation'],
+  skillsLine: ['Python', 'JavaScript', 'Flask', 'Docker', 'Git', 'GitHub Actions (CI/CD)', 'Claude Code (AI agent teams)', 'AI Evaluation'],
 
   analytics: { goatcounter: '' } // e.g. 'johnnguyen' → https://johnnguyen.goatcounter.com/count
 };
