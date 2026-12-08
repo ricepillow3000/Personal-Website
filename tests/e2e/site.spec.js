@@ -500,12 +500,14 @@ test.describe('with motion on', () => {
   });
 
   test('PRESS START: the train bursts out of the tunnel, blows the title away, and the board lands', async ({ page }) => {
+    test.setTimeout(60000); // the page load, the boarding wait and the 2.6 s shot together can pass the usual 30 s
     const errors = errorsOf(page);
     await page.goto('/');
     await expect(page.locator('.bd-cam canvas').first()).toBeAttached({ timeout: 6000 }); // the platform layers (trash below, the train's GPU side between, its nose on top) mount once the art loads
     await page.locator('#pressStart').click({ force: true });
     await page.locator('#saves .sv-slot').first().click();
-    await expect(page.locator('.fall.tunnel')).toHaveCount(1);
+    // the button boards until the train is decoded and on the GPU, up to 20 s (startFile in main.js), then the shot plays
+    await expect(page.locator('.fall.tunnel')).toHaveCount(1, { timeout: 20000 });
     await expect(page.locator('body')).toHaveAttribute('data-screen', 'board', { timeout: 15000 });
     await expect(page.locator('.fall.tunnel')).toHaveCount(0, { timeout: 4000 }); // the shot cleans up after itself
     expect(await page.locator('#backdrop').evaluate((b) => b.style.translate)).toBe(''); // the camera shake is reset
