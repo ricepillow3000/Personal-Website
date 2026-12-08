@@ -2021,3 +2021,17 @@ test('the PDF resume links to the projects by their current names', async ({ req
   expect(uris).toContain('https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/');
   expect(uris.filter((u) => /excel-anomaly-hunter|Arcas-Excel-Tool|Meliona-Risk-Engine/.test(u))).toEqual([]);
 });
+
+test('the PDF resume shows its project links in link blue so a recruiter can see them', () => {
+  const path = 'public/assets/John_Nguyen_Resume.pdf';
+  const box = execFileSync('pdftotext', ['-bbox', path, '-'], { encoding: 'utf8' });
+  const words = [...box.matchAll(/xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3] - +m[1], h: +m[4] - +m[2], t: m[5] }));
+  for (const name of ['Portfolio', 'Excel']) {
+    const word = words.find((w) => w.t === name);
+    const ppm = execFileSync('pdftoppm', ['-r', '72', '-x', String(Math.floor(word.x)), '-y', String(Math.floor(word.y)), '-W', String(Math.ceil(word.w)), '-H', String(Math.ceil(word.h)), '-singlefile', path]);
+    const pixels = ppm.subarray(ppm.length - Math.ceil(word.w) * Math.ceil(word.h) * 3);
+    let blue = 0;
+    for (let i = 0; i < pixels.length; i += 3) if (pixels[i + 2] > 150 && pixels[i] < 120 && pixels[i + 1] < 120) blue++;
+    expect(blue, `${name} is drawn in link blue`).toBeGreaterThan(5);
+  }
+});
