@@ -31,7 +31,7 @@ export function installConsole() {
       ];
       lines.forEach((l, i) => setTimeout(() => console.log(`%c${l}`, i === lines.length - 1 ? blk : 'color:#9a9a96;font:12px monospace;'), i * 120));
       unlock('inspector');
-      return 'Thanks for looking under the hood. — John';
+      return 'Thanks for looking under the hood. - John';
     },
     toString: () => 'try john.run()'
   };
