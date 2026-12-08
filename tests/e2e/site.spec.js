@@ -398,6 +398,14 @@ test('every number on my resume has a paper trail: the old unproven ones never c
   for (const f of ['src/data/resume.js', 'src/eggs/console.js']) expect(readFileSync(f, 'utf8')).not.toMatch(unproven);
 });
 
+test('my story says what I do, build and ship, not a corny bet on AI', async ({ page }) => {
+  await page.goto('/#/stats');
+  const story = page.locator('body');
+  await expect(story).toContainText('I tuned out the noise and got to work building.');
+  await expect(story).toContainText('I pick a real problem, build a tool that solves it, and ship it where people can use it.');
+  await expect(story).not.toContainText(/bet everything|what I love, AI|that bet/);
+});
+
 test('my resume carries none of the usual AI tells: no em-dashes, no hype verbs, no doubled verbs', async ({ page }) => {
   const tells = /—|spearhead|orchestrated|pioneer|revolutioni|catalyz|harness|foster|elevat|navigat|delv|seamless|robust|cutting-edge|dynamic|scalable|tapestry|landscape|paradigm|synerg|pivotal|meticulous|thereby|leverag|Secured a|cross-verify|Designed and launched|Built and launched|prior ideas/i;
   expect(pdfText('dist/assets/John_Nguyen_Resume.pdf')).not.toMatch(tells);

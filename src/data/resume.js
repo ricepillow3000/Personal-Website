@@ -16,7 +16,7 @@ export const resume = {
   siteStory: [
     ['SETUP', 'Persona 5 has been impactful in my life. Its hero is treated as guilty before he can speak, and I know that frustration of being judged unfairly. A paper resume gets judged in seconds too, so I built mine as a game you play first.'], // (Nov 22, John's own reason)
     ['TENSION', 'I kept hearing that the job market waiting for me was doomed. That fear was loud, and for a while it got to me.'], // (Nov 22, John: "a victim of fearmongering about my future job market")
-    ['PIVOT', 'I put all of it behind me and bet everything on what I love, AI. Every project on this site came out of that bet.'], // (John: "put that all behind me and focus everything into my interest, which is AI. And bet everything on it")
+    ['PIVOT', 'I tuned out the noise and got to work building. I pick a real problem, build a tool that solves it, and ship it where people can use it. Every project on this site started that way.'], // (John: "put that all behind me and focus everything into my interest, which is AI. And bet everything on it")
     ['LESSON', 'Directing AI agents is its own skill. They wrote the code. I set the plan, checked every step and threw out what was not good enough.']
   ],
   school: 'GSU · Class of 2029',
