@@ -402,7 +402,7 @@ test('my story says what I do, build and ship, not a corny bet on AI', async ({ 
   await page.goto('/#/stats');
   const story = page.locator('body');
   await expect(story).toContainText('I tuned out the noise and got to work building.');
-  await expect(story).toContainText('I pick a real problem, build a tool that solves it, and ship it where people can use it.');
+  await expect(story).toContainText('I pick a problem I ran into myself, build a tool that solves it, and ship it where people can use it.');
   await expect(story).not.toContainText(/bet everything|what I love, AI|that bet/);
 });
 
