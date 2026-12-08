@@ -336,7 +336,7 @@ test('the jobs chapter fits an AI job and a restaurant job, not only work away f
   expect(text).toContain('Jobs and teams, on screen and off');
   expect(text).toContain('kinds of leaked keys caught on every push');
   expect(text).not.toContain('tests pass before any fix is kept');
-  expect(text).toContain('Secured a robotics learning portal with a GitHub guard that uses 0 AI tokens.');
+  expect(text).toContain('Built a GitHub guard for a robotics learning portal that uses 0 AI tokens.');
   expect(text).not.toContain('instead of trusting my estimates');
 });
 
@@ -363,7 +363,7 @@ test('every job card ends on a real result from my resume, not a promise', async
   const pdf = pdfText('dist/assets/John_Nguyen_Resume.pdf').replace(/\s+/g, ' ');
   expect(pdf).toContain('Won the whole team over to a commuter pivot');
   expect(pdf).toContain('serving hundreds of guests');
-  expect(pdf).toContain('continued training new hires afterward');
+  expect(pdf).toContain('kept training new hires after');
   expect(text).not.toContain('I can turn five opinions into one plan');
   expect(text).not.toContain('I onboard people fast, under real pressure.');
 });
@@ -398,6 +398,14 @@ test('every number on my resume has a paper trail: the old unproven ones never c
   for (const f of ['src/data/resume.js', 'src/eggs/console.js']) expect(readFileSync(f, 'utf8')).not.toMatch(unproven);
 });
 
+test('my resume carries none of the usual AI tells: no em-dashes, no hype verbs, no doubled verbs', async ({ page }) => {
+  const tells = /—|spearhead|orchestrated|pioneer|revolutioni|catalyz|harness|foster|elevat|navigat|delv|seamless|robust|cutting-edge|dynamic|scalable|tapestry|landscape|paradigm|synerg|pivotal|meticulous|thereby|leverag|Secured a|cross-verify|Designed and launched|Built and launched|prior ideas/i;
+  expect(pdfText('dist/assets/John_Nguyen_Resume.pdf')).not.toMatch(tells);
+  expect(readFileSync('src/data/resume.js', 'utf8')).not.toMatch(tells);
+  await page.goto('/#/quick');
+  await expect(page.locator('#paper')).not.toContainText(tells);
+});
+
 test('every Quick View bullet and skill is word for word in the PDF resume', async ({ page }) => {
   const pdf = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   await page.goto('/#/quick');
@@ -413,11 +421,11 @@ test('my newest job is SwayForm (AI Solutions Engineer) on the side quests page 
   await expect(stops.nth(1)).toContainText('AI Solutions Engineer');
   await expect(stops.nth(1)).toContainText('SwayForm');
   await expect(stops.nth(1)).toContainText('kinds of leaked keys caught on every push');
-  await expect(stops.nth(1)).toContainText('Secured a robotics learning portal');
+  await expect(stops.nth(1)).toContainText('Built a GitHub guard for a robotics learning portal');
   await expect(page.locator('#page')).not.toContainText(/Sparrow|Food server/i);
   await page.goto('/#/quick');
   const paper = page.locator('#paper');
-  await expect(paper).toContainText('SwayForm — AI Solutions Engineer');
+  await expect(paper).toContainText('SwayForm | AI Solutions Engineer');
   await expect(paper).toContainText('only after all 700+ tests pass');
   await expect(paper).toContainText('11 kinds of leaked keys');
   await expect(paper).toContainText('using 0 AI tokens');

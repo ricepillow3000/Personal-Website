@@ -55,7 +55,7 @@ export function renderQuickView(el) {
           <h2>EXPERIENCE</h2>
           ${r.sideQuests
             .slice(1)
-            .map((q) => `<h3>${esc(q.org || q.place)} — ${esc(q.title)}</h3><p class="meta">${esc(q.dates)}</p><ul>${q.resume.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`)
+            .map((q) => `<h3>${esc(q.org || q.place)} | ${esc(q.title)}</h3><p class="meta">${esc(q.dates)}</p><ul>${q.resume.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`)
             .join('')}
         </section>
       </div>
