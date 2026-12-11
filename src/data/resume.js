@@ -167,7 +167,8 @@ export const resume = {
         'Blocked 3 ways students could cheat quizzes (faked scores, skipped 15-minute retry waits, early lab unlocks) by moving grading and timing to the server, confirmed by 2 independent review rounds',
         'Built a GitHub guard for a robotics learning portal that scans every push on every branch for 11 kinds of leaked keys and risky packages, using 0 AI tokens',
         'Closed 7 ways a workflow could hand the team’s keys to outside code after a reviewer found them, each now caught by its own planted test',
-        'Set the guard to keep an automatic package fix only after all 700+ tests pass, and to report Actions use nightly, at 466 of the team’s 1,600-minute monthly budget'
+        'Set the guard to keep an automatic package fix only after all 700+ tests pass, and to report Actions use nightly, at 466 of the team’s 1,600-minute monthly budget',
+        'Join the founder on sales calls to learn what customers need from the software'
       ],
       how: 'Scans every push on every branch for leaked keys and risky packages.',
       stat: ['11', 'kinds of leaked keys caught on every push'],
@@ -192,7 +193,7 @@ export const resume = {
 
   funFacts: ['I play drums (200+ BPM on a good day).', 'I love Pierce The Veil.', 'Genuinely scared of bees and wasps.'],
 
-  skillsLine: ['Python', 'JavaScript', 'Flask', 'Docker', 'Git', 'GitHub Actions (CI/CD)', 'Claude Code (AI agent teams)', 'AI Evaluation'],
+  skillsLine: ['Python', 'JavaScript', 'Flask', 'Docker', 'Git', 'GitHub Actions (Continuous Integration and Deployment, CI/CD)', 'REST APIs', 'Large Language Models (LLMs)', 'Claude Code (AI agent teams)', 'AI Evaluation'],
 
   analytics: { goatcounter: '' } // e.g. 'johnnguyen' → https://johnnguyen.goatcounter.com/count
 };
