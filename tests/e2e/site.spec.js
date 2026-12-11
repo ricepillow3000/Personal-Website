@@ -414,6 +414,21 @@ test('my resume carries none of the usual AI tells: no em-dashes, no hype verbs,
   await expect(page.locator('#paper')).not.toContainText(tells);
 });
 
+test('the PDF resume leads with education and projects, and says I join sales calls', async ({ page }) => {
+  const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
+  const at = (h) => text.indexOf(h);
+  const order = ['EDUCATION', 'PROJECTS', 'EXPERIENCE', 'SKILLS', 'LEADERSHIP'].map(at);
+  expect(order.every((i) => i >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  expect(at('Excel Add-in (Arcas)')).toBeLessThan(at('Portfolio Risk Engine (Meliona)'));
+  const flat = squash(text);
+  expect(flat).toContain(squash('Join the founder on sales calls to learn what customers need from the software'));
+  expect(flat).toContain(squash('Continuous Integration and Deployment, CI/CD'));
+  expect(flat).toContain(squash('Large Language Models (LLMs)'));
+  await page.goto('/#/quick');
+  await expect(page.locator('#paper')).toContainText('Join the founder on sales calls to learn what customers need from the software');
+});
+
 test('every Quick View bullet and skill is word for word in the PDF resume', async ({ page }) => {
   const pdf = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   await page.goto('/#/quick');

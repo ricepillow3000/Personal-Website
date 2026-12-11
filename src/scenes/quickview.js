@@ -26,7 +26,7 @@ export function renderQuickView(el) {
           <h3>${esc(e.school)}</h3>
           <p class="meta">${esc(e.place)} · ${esc(e.dates)}</p>
           <p style="margin:0">${esc(e.degree)}</p>
-          <ul><li>Concentration: ${esc(e.concentration)}</li><li>GPA: <span class="q-num">${esc(e.gpa)}</span></li><li>${esc(e.honors)}</li></ul>
+          <ul><li>Concentration in ${esc(e.concentration)}</li><li>GPA: <span class="q-num">${esc(e.gpa)}</span></li><li>${esc(e.honors)}</li></ul>
         </section>
         <section>
           <h2>SKILLS</h2>
