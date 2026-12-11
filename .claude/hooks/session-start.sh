@@ -15,5 +15,5 @@ cat .claude/workflow.md
 if [ -n "$found" ]; then
   echo "My Obsidian vault is at $found. Before working, read its 90-System/Memory-Bridge.md (Protocol and Current focus) and 10-Projects/Repos.md. Before ending, update this repo's note and its Repos.md row there."
 else
-  echo "MY OBSIDIAN VAULT IS NOT IN THIS SESSION. First thing, before anything else: call add_repo for ricepillow3000/second-brain-vault (owner ricepillow3000, repo second-brain-vault), clone it next to this repo as ../second-brain-vault, run .claude/hooks/session-start.sh again, then read the vault's 90-System/Memory-Bridge.md and 10-Projects/Repos.md. Before ending, update this repo's note there."
+  echo "MY OBSIDIAN VAULT IS NOT IN THIS SESSION. First thing, before anything else: call add_repo with owner ricepillow3000 and repo second-brain-vault, clone it next to this repo as ../second-brain-vault, run .claude/hooks/session-start.sh again, then read the vault's 90-System/Memory-Bridge.md and 10-Projects/Repos.md. Before ending, update this repo's note there."
 fi
