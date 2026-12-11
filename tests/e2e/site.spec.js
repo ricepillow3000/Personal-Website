@@ -414,6 +414,15 @@ test('my resume carries none of the usual AI tells: no em-dashes, no hype verbs,
   await expect(page.locator('#paper')).not.toContainText(tells);
 });
 
+test('Quick View reads in the same order as the PDF resume, top to bottom', async ({ page }) => {
+  await page.goto('/#/quick');
+  const heads = page.locator('#paper h2');
+  await expect(heads).toHaveText(['EDUCATION', 'PROJECTS', 'EXPERIENCE', 'SKILLS', 'LEADERSHIP']);
+  const tops = await heads.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  await expect(page.locator('#paper h3 a').first()).toContainText('Arcas');
+});
+
 test('the PDF resume leads with education and projects, and says I join sales calls', async ({ page }) => {
   const text = pdfText('dist/assets/John_Nguyen_Resume.pdf');
   const at = (h) => text.indexOf(h);

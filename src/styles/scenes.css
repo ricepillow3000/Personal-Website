@@ -208,7 +208,7 @@ body.reduce-motion .dossier-head::before, body.reduce-motion .dossier-head::afte
 .paper .q-hook { margin: 12px 0 0; font-weight: 700; font-size: 16px; max-width: 64ch; }
 .paper .q-contact { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 8px; font-size: 14px; font-weight: 600; }
 .paper .q-contact a { color: var(--white); padding-block: 3px; } /* (24px+ tall finger targets, launch QA) */
-.paper-body { display: grid; grid-template-columns: 1fr 2fr; gap: 28px; padding: 14px 36px 34px; }
+.paper-body { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 14px 36px 34px; }
 .paper h2 {
   display: inline-block; font-family: var(--f-menu); font-size: 24px; letter-spacing: 2px; font-weight: 400;
   background: var(--black); color: var(--white); padding: 0 12px; margin: 18px 0 8px; transform: skew(var(--skew));
