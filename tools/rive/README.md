@@ -4,6 +4,8 @@ Nobody draws in the Rive editor here, so the files are written by a tiny encoder
 
 - `riv.mjs`: the writer (no dependencies). `TYPES` is the table of the types we use; `Riv` / `artboard().add()` / `animation().key()` / `stateMachine().layer().go()` build a file; `write()` returns the bytes.
 - `build.mjs`: makes `public/assets/rive/*.riv`. Run `node tools/rive/build.mjs` (deterministic output).
+- `rays.mjs`: the CONTACT rays behind the card (artboard `Rays`, `Rays SM`: trigger `land`, fired when the card lands).
+- `dagger.mjs`: the MISSIONS line-map dagger (artboard `Dagger`, `Dagger SM`: trigger `throw`; an embedded webp on a deforming mesh).
 - `fuse.mjs`: the NEXT EPISODE fuse (artboard `Fuse`, `Fuse SM`: number `progress` 0-100, bool `cooling`, trigger `burst`).
 - `meter.mjs`: the SKILLS meter (`meter.riv`, artboard `Meter`, `Meter SM` with `level` 0-10, `max`, `pop`). It copies the 1440px CSS meter (114.3 x 26, gap 4, heights 9 + 1.5k, skewX(-18deg), 2px border, 2px 2px shadow) with room for the star and shadow (6px left and below, 22px above, 142 x 54 in all), and pages.css sizes the canvas from those numbers. `pop` replays the entrance from empty with block k peaking on the skillUp sound's k-th tick (30 + 30k ms, src/audio/audio.js).
 - `check-defs.mjs`: re-checks every key in `TYPES` against Rive's official defs: `node tools/rive/check-defs.mjs <rive-runtime>/dev/defs`.
@@ -29,8 +31,8 @@ Backboard, Artboard, Node, Shape, PointsPath, Straight/CubicDetached/CubicMirror
 - Entry transitions can carry conditions: inputs set before the first frame pick the start state (meter starts at rest on its level, so the CSS look hands over without a jump).
 - A chain of short steps (exit at 50%, a 50 ms mix into the next) reads as one smooth climb: each step's tail keeps playing under the next one (meter.mjs `up`/`down`).
 
-## Next files
-- dagger.riv (deformable webp): `const img = riv.imageAsset({ name, bytes, width, height })`, `ab.add('Image', { assetId: img, x, y })`, a `Mesh` child with `triangleIndexBytes` (varuint indexes, 3 per triangle), `MeshVertex` children with `x, y` in the image's local space (corners at +-w/2, +-h/2) and `u, v` in 0..1; animate MeshVertex `x`/`y` to deform. Images are sampled bilinear; the sampler keys (ImageAsset 1073-1075, Image 1076-1078) are not in the table yet.
+## Images, and what is not in the table yet
+- How dagger.riv was made (deformable webp): `const img = riv.imageAsset({ name, bytes, width, height })`, `ab.add('Image', { assetId: img, x, y })`, a `Mesh` child with `triangleIndexBytes` (varuint indexes, 3 per triangle), `MeshVertex` children with `x, y` in the image's local space (corners at +-w/2, +-h/2) and `u, v` in 0..1; animate MeshVertex `x`/`y` to deform. Images are sampled bilinear; the sampler keys (ImageAsset 1073-1075, Image 1076-1078) are not in the table yet.
 - Not in the table yet: bones/skin (Bone, RootBone, Skin, Tendon, Weight) for skinned meshes, ClippingShape, Ellipse/Rectangle, events/listeners, nested artboards, data binding. Note: the 2.59 runtime logs that state machine inputs are deprecated in favour of data binding; they still work in 2.x.
 
 ## File layout and API notes (from the old code comments)
