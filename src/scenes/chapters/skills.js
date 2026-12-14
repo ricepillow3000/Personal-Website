@@ -6,6 +6,7 @@ import { resume } from '../../data/resume.js';
 import { reorder } from '../../data/companies.js';
 import { esc, reducedMotion } from '../../core/util.js';
 import { sfx } from '../../audio/audio.js';
+import { mountRive } from '../../fx/rive.js';
 import { back, head, watermark, slamIn } from './common.js';
 
 let crewResize = null;
@@ -64,6 +65,12 @@ export default function skills(ctx) {
       const resync = () => { fitLeft(); if (current) gsap.set(cursor, { y: current.offsetTop, height: current.offsetHeight }); };
       if (window.ResizeObserver) new ResizeObserver(resync).observe(root.querySelector('.crew-list'));
       document.fonts?.ready.then(resync);
+      const host = document.createElement('span');
+      host.className = 'rive-meter';
+      host.setAttribute('aria-hidden', 'true');
+      const meter = mountRive(host, { src: 'assets/rive/meter.riv', artboard: 'Meter', stateMachine: 'Meter SM' });
+      const crew = root.querySelector('.crew');
+      new MutationObserver((_, mo) => { if (!crew.isConnected) { meter.stop(); mo.disconnect(); } }).observe(root, { childList: true });
       const select = (row, instant) => {
         if (!row || row === current) return;
         current = row;
@@ -75,6 +82,10 @@ export default function skills(ctx) {
         say.querySelector('.cd-lv').textContent = lvTxt;
         say.querySelectorAll('.cd-stars i').forEach((st, k) => st.classList.toggle('on', k < Math.round(lvNum / 2)));
         say.querySelector('.cd-proof').textContent = row.dataset.proof;
+        row.querySelector('.crew-m').append(host);
+        meter.set('level', lvNum);
+        meter.set('max', lvTxt === 'MAX');
+        if (!instant) meter.fire('pop');
         // heard on every pick, mouse, finger or keyboard: the meter's level-up climbs as high as the skill
         // ranks (a fast sweep down the list gets the short tick instead, so it never smears)
         if (!instant) {

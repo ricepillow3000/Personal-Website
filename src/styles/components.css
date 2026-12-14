@@ -209,6 +209,10 @@ body.reduce-motion .mn-burst { animation: none; }
 .cursor-star { width: .42em; height: .42em; flex: none; opacity: 0; position: relative; z-index: 2; background: var(--yellow);
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .stair-item.on .cursor-star { opacity: 1; animation: spin 1.2s linear infinite; }
+.rive-star { position: absolute; pointer-events: none; }
+.rive-star canvas { position: absolute; left: -26.19%; top: -26.19%; width: 152.38%; height: 152.38%; }
+:has(> .rive-star[data-rive="on"]) > :is(.pl-star, .sv-star, .cursor-star) { visibility: hidden; }
+.stair-item > .rive-star { z-index: 2; width: .42em; height: .42em; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .si-seen { width: .34em; height: .34em; flex: none; position: relative; z-index: 2; background: var(--yellow);
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(2px 2px 0 var(--black)); }
@@ -972,6 +976,15 @@ body[data-mode="page"] .hud-tl { display: none; }
 .ss-stop.now.stab::before { animation: ss-flash .26s .16s steps(4) forwards; }
 @keyframes ss-flash { 0% { opacity: 1; scale: .4; } 60% { opacity: .9; scale: 1.15; } 100% { opacity: 0; scale: 1.3; } }
 @keyframes ss-hit { 0% { transform: translateY(4px) scale(.72) rotate(-10deg); } 40% { transform: scale(1.16) rotate(4deg); } 70% { transform: scale(.96) rotate(-2deg); } 100% { transform: none; } }
+.rive-dagger, .ss-dagger > canvas { position: absolute; left: calc(50% - var(--dh) * 72 / 330); top: calc(68% - var(--dh) * 824 / 330); width: calc(var(--dh) * 432 / 330); height: calc(var(--dh) * 948 / 330);
+  transform-origin: calc(var(--dh) * 72 / 330) calc(var(--dh) * 824 / 330); rotate: -20deg; }
+.rive-dagger canvas { display: block; width: 100%; height: 100%; }
+.ss-stop.rv :is(.ss-dagger, .ss-dagger-back) { opacity: 1; filter: drop-shadow(1.3px 0 0 var(--white)) drop-shadow(-1.3px 0 0 var(--white)) drop-shadow(0 1.3px 0 var(--white)) drop-shadow(0 -1.3px 0 var(--white)) drop-shadow(5px 5px 0 rgba(0, 0, 0, .6)); }
+.ss-stop.rv :is(.ss-dagger, .ss-dagger-back, .ss-dagger img, .ss-dagger-back img) { animation: none; }
+.ss-stop.rv:has(.rive-dagger[data-rive="on"]) :is(.ss-dagger, .ss-dagger-back) > img, .ss-stop.rv:not(.stab):has(.rive-dagger[data-rive="on"]) .ss-dagger-back { visibility: hidden; }
+.ss-stop.rv.stab .ss-dagger { clip-path: polygon(-300% -300%, 400% -300%, 400% 68%, -300% 68%); }
+.ss-stop.rv.stab .ss-dagger-back { clip-path: polygon(-300% 68%, 400% 68%, 400% 400%, -300% 400%); }
+.ss-stop.rv.stab :is(.ss-dot, .ss-tear svg), .ss-stop.rv.stab::before, .ss-line:has(.ss-stop.rv.stab) { animation-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .ss-stop.now :is(.ss-dagger, .ss-dagger-back, .ss-dagger img, .ss-dagger-back img, .ss-dot, .ss-tear svg), .ss-stop.now::before, .ss-line { animation: none !important; } .ss-stop.stab :is(.ss-dagger, .ss-dagger-back) { opacity: 1; } }
 body.reduce-motion .ss-stop.now :is(.ss-dagger, .ss-dagger-back, .ss-dagger img, .ss-dagger-back img, .ss-dot, .ss-tear svg), body.reduce-motion .ss-stop.now::before, body.reduce-motion .ss-line { animation: none !important; }
 .ss-next { font: 700 italic 14px/1 var(--f-ui); letter-spacing: .6px; color: var(--black); background: var(--white); padding: 5px 10px; transform: skew(var(--skew)); }

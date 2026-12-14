@@ -337,6 +337,13 @@ export function snapshotScreen() {
       screenCopy = copy;
     }
     copy.querySelectorAll('button, a').forEach((b) => b.setAttribute('tabindex', '-1'));
+    const live = el.querySelectorAll('canvas');
+    copy.querySelectorAll('canvas').forEach((c, i) => {
+      if (!live[i].closest('[data-rive="on"], .ss-dagger') || !live[i].width || !live[i].height) return;
+      c.width = live[i].width;
+      c.height = live[i].height;
+      c.getContext('2d').drawImage(live[i], 0, 0);
+    });
     frag.appendChild(copy);
   });
   // a clone starts scrolled to the top: put it where the visitor actually was

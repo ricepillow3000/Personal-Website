@@ -17,6 +17,7 @@ import { runLoader, introOpen } from './ui/loader.js';
 import { maybeRotateHint, inAppBrowser, inAppName, openInBrowser } from './ui/rotate.js';
 import { initFullscreen } from './ui/fullscreen.js';
 import { $, $$, esc, reducedMotion, fontsReady } from './core/util.js';
+import { mountRive } from './fx/rive.js';
 import { menuTeasers } from './data/script.js';
 import { mountBackdrop, sceneReady } from './fx/backdrop.js';
 import { holdSign } from './fx/signhold.js'; // (the flag only: the station's code loads with the platform picture)
@@ -514,10 +515,58 @@ const DAGGER = `<span class="ss-dagger-back" aria-hidden="true"><img src="assets
    in from the camera like a dart, punches in (the ticket rips, chips fly, the line jolts, a white flash),
    then rattles on its point and settles (Nov 20, John: "violently stabs the box... a tear in the box like
    paper... like a throwing dart, when you throw it, it lands, it shakes like a rattle"). */
+const riveDagger = document.createElement('span');
+riveDagger.className = 'rive-dagger';
+const daggerCopy = document.createElement('canvas');
+let dagger = null;
+let daggerLi = null;
+let daggerState = '';
+function onDaggerStop() {
+  daggerCopy.remove();
+  riveDagger.remove();
+  if (!daggerLi) return;
+  daggerLi.classList.add('in');
+  daggerLi.classList.remove('stab', 'rv');
+  daggerLi = null;
+}
+function onDaggerState(state) {
+  daggerState = state;
+  if (state === 'Idle') riveDagger.remove();
+  const li = daggerLi;
+  if (!li?.isConnected) return;
+  if (state === 'Flight') { sfx('stab'); queueMicrotask(() => requestAnimationFrame(copyDagger)); }
+  if (state === 'Rattle') li.classList.add('stab');
+  if (state === 'Rest') {
+    li.classList.add('in');
+    li.classList.remove('stab', 'rv');
+    riveDagger.remove();
+    daggerCopy.remove();
+    daggerLi = null;
+  }
+}
+function copyDagger() {
+  const src = riveDagger.querySelector('canvas');
+  if (!src || !daggerCopy.isConnected || !['Flight', 'Rattle'].includes(daggerState)) return;
+  if (daggerCopy.width !== src.width || daggerCopy.height !== src.height) Object.assign(daggerCopy, { width: src.width, height: src.height });
+  const ctx = daggerCopy.getContext('2d');
+  ctx.clearRect(0, 0, src.width, src.height);
+  ctx.drawImage(src, 0, 0);
+  requestAnimationFrame(copyDagger);
+}
 function stabStop(root, tok) {
   const li = root.querySelector('.ss-stop.now');
   if (!li?.querySelector('.ss-dagger')) return;
   if (reducedMotion()) { li.classList.add('in'); setTimeout(() => { if (tok === navSeq && li.isConnected) sfx('stab'); }, 650); return; } // (still, but still heard)
+  dagger ||= mountRive(riveDagger, { src: 'assets/rive/dagger.riv', artboard: 'Dagger', stateMachine: 'Dagger SM', onState: onDaggerState, onStop: onDaggerStop });
+  li.querySelector('.ss-dagger-back').append(riveDagger);
+  if (riveDagger.dataset.rive === 'on') {
+    daggerLi = li;
+    li.classList.add('rv');
+    daggerCopy.width = 0;
+    li.querySelector('.ss-dagger').append(daggerCopy);
+    dagger.fire('throw');
+    return;
+  }
   setTimeout(() => {
     if (tok !== navSeq || !li.isConnected) return;
     li.classList.add('stab');
@@ -600,7 +649,7 @@ function nextEpisodeMarkup(id) {
   return `<section class="next-ep" aria-label="Next episode">
     <p class="ne-kicker">${i === EPISODES.length - 1 ? 'THE END · FOR NOW' : `NEXT EPISODE · ${String(i + 2).padStart(2, '0')}`}</p>
     <button class="ne-go" type="button" data-episode="${next}"><span class="ne-title">${esc(title)} ▸</span><span class="ne-tease">${esc(tease)}</span></button>
-    <div class="ne-fuse" aria-hidden="true"><i></i></div>
+    <div class="ne-fuse" aria-hidden="true"><span class="ne-rive"></span><i></i></div>
     <p class="ne-hint" aria-hidden="true"><span class="hint-desk">Keep scrolling to roll it</span><span class="hint-phone">Keep swiping up to roll it</span></p>
   </section>`;
 }
@@ -608,7 +657,15 @@ let epFuse = 0;
 let epBottomSince = 0;
 let epLastPush = 0;
 let epRaf = 0;
+let epHost = null;
+let epArt = null;
 function epReset() {
+  const host = $('#page .ne-rive');
+  if (host !== epHost) {
+    epArt?.stop();
+    epHost = host;
+    epArt = host ? mountRive(host, { src: 'assets/rive/fuse.riv', artboard: 'Fuse', stateMachine: 'Fuse SM' }) : null;
+  }
   epFuse = 0;
   epBottomSince = 0;
   epDraw();
@@ -616,11 +673,15 @@ function epReset() {
 function epDraw() {
   const bar = $('#page .ne-fuse i');
   if (bar) bar.style.transform = `scaleX(${epFuse.toFixed(3)})`;
+  epArt?.set('progress', epFuse * 100);
   $('#page .next-ep')?.classList.toggle('lit', epFuse > 0);
 }
 function epDecay(now) {
   epRaf = 0;
-  if (now - epLastPush > 300) epFuse = Math.max(0, epFuse - 0.035); // let go and the fuse burns back down
+  if (now - epLastPush > 300) {
+    epFuse = Math.max(0, epFuse - 0.035);
+    epArt?.set('cooling', true);
+  }
   epDraw();
   if (epFuse > 0) epRaf = requestAnimationFrame(epDecay);
 }
@@ -636,6 +697,7 @@ function pushEpisode(amount) {
   if (!epBottomSince) epBottomSince = now;
   if (now - epBottomSince < 350) return;
   epLastPush = now;
+  epArt?.set('cooling', false);
   epFuse = Math.min(1, epFuse + amount);
   epDraw();
   if (epFuse >= 1) rollEpisode();
@@ -644,6 +706,7 @@ function pushEpisode(amount) {
 function rollEpisode() {
   const b = $('#page [data-episode]');
   if (!b) return;
+  epArt?.fire('burst');
   epReset();
   sfx('select');
   navigate(b.dataset.episode);

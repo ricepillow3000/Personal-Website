@@ -5,6 +5,7 @@ import { chapterLoot, PLAIN } from '../data/script.js';
 import { esc, reducedMotion } from '../core/util.js';
 import { ransom, NAME_SEED } from '../ui/ransom.js';
 import { cutType } from '../ui/cuttype.js';
+import { mountStar } from '../fx/rive.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/store.js';
 
@@ -106,12 +107,14 @@ export function createBoard(root, ctx) {
 
   /* the chapter you point at becomes the picked one; let go and it returns to the next unread one */
   let shown = null;
+  const pickStar = mountStar();
   function preview(id, { silent = false, animate = true } = {}) {
     if (!id || id === shown) return;
     shown = id;
     const i = CHAPTERS.indexOf(id);
     const seen = store.get().visited || [];
     items.forEach((a) => a.classList.toggle('on', a.dataset.ch === id));
+    pickStar(items[i]);
     ransom(num, no(i), i + 21);
     ransom(title, label(id), i + 5);
     title.removeAttribute('translate');

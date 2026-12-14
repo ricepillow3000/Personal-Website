@@ -3,6 +3,7 @@ import { esc, reducedMotion, timeOfDay } from '../core/util.js';
 import { store, SLOTS } from '../core/store.js';
 import { progress } from '../core/progress.js';
 import { cutType } from '../ui/cuttype.js';
+import { mountStar } from '../fx/rive.js';
 import { sfx } from '../audio/audio.js';
 import { SECTION_TITLES } from './sections.js';
 
@@ -27,6 +28,7 @@ const playTime = (ms) => { const m = Math.floor(ms / 60000); return `${Math.floo
 let root = null;
 let opts = null;
 let lastPointer = 'mouse';
+let pickStar = null;
 
 /* the stack (Nov 19, John: "stacked... the other cards peeking out... hovering, the rest moves to make
    room"): saves.css lays every card over the lower part of the one above */
@@ -88,6 +90,7 @@ const slots = () => [...root.querySelectorAll('.sv-slot')];
 function pick(btn, quiet) {
   if (!btn || btn.classList.contains('on')) return;
   slots().forEach((b) => b.classList.toggle('on', b === btn));
+  (pickStar ||= mountStar())(btn.parentElement);
   disarm();
   root.querySelector('.sv-list').classList.add('has-on');
   if (!quiet) sfx('hover');

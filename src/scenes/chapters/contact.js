@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { resume } from '../../data/resume.js';
 import { esc, reducedMotion } from '../../core/util.js';
 import { EXT, back, head, watermark } from './common.js';
+import { mountRive } from '../../fx/rive.js';
 
 export default function contact() {
   const L = resume.links;
@@ -27,7 +28,14 @@ export default function contact() {
     after(root) {
       const card = root.querySelector('#ccard');
       if (reducedMotion()) return;
-      gsap.fromTo(card, { rotationY: 180, scale: 0.8 }, { rotationY: 0, scale: 1, duration: 0.6, ease: 'back.out(1.4)', delay: 0.1 });
+      const win = root.querySelector('.pg-rays-win');
+      const rays = mountRive(win, { src: 'assets/rive/rays.riv', artboard: 'Rays', stateMachine: 'Rays SM', fit: 'Cover' });
+      new MutationObserver((_, mo) => {
+        if (win.isConnected) return;
+        rays.stop();
+        mo.disconnect();
+      }).observe(root, { childList: true });
+      gsap.fromTo(card, { rotationY: 180, scale: 0.8 }, { rotationY: 0, scale: 1, duration: 0.6, ease: 'back.out(1.4)', delay: 0.1, onComplete: () => rays.fire('land') });
       // the card follows the pointer in 3D, so it never sits frozen
       const stage = root.querySelector('.card-stage');
       const qx = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3.out' });
