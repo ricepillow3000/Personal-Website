@@ -49,8 +49,8 @@ test('the site works from a folder address too, like the /Personal-Website/ link
   await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible();
   await page.goto('/Personal-Website/#/side-quests');
   await expect(page.locator('.stop-card').first()).toBeVisible();
-  await page.unrouteAll({ behavior: 'ignoreErrors' });
   expect(errors.filter((e) => !/open-meteo|ERR_TUNNEL|Failed to load resource/.test(e))).toEqual([]);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('a page left open across an update still starts: a missing main file reloads the page once', async ({ page }) => {
@@ -152,6 +152,19 @@ test("the live site caches the reload guard for a while, so return visits don't 
   const cacheRules = rules.flatMap((h) => h.headers).filter((h) => h.key === 'Cache-Control');
   const seconds = Math.max(0, ...cacheRules.map((h) => Number(/max-age=(\d+)/.exec(h.value)?.[1] ?? 0)));
   expect(seconds).toBeGreaterThanOrEqual(60);
+});
+
+test('a page left open across an update still gets its film and music files: a missing one reloads the page once', async ({ page }) => {
+  let documents = 0;
+  const blocked = await withLiveSecurityRules(page, (html) => (documents++, html));
+  let subway = 0;
+  await page.route(/\/assets\/subway-[^/]+\.js$/, (route) => (subway++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible({ timeout: 15000 });
+  await page.keyboard.press('Shift');
+  await expect.poll(() => documents).toBe(2);
+  await expect.poll(() => subway).toBe(2);
+  expect(blocked).toEqual([]);
 });
 
 test('old #/talk links land on the board', async ({ page }) => {
