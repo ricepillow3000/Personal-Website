@@ -2635,24 +2635,34 @@ test.describe('Rive dagger (PW-1)', () => {
   });
 
   test('a page cut mid-throw copies the dagger\'s front picture with its pixels', async ({ page }) => {
+    await page.clock.install();
     await watch(page);
     await riveLive(page);
-    const copy = await page.evaluate(() => new Promise((resolve) => {
+    await page.clock.pauseAt(Date.now() + 600000);
+    const step = () => page.clock.runFor(16);
+    const copy = page.evaluate(() => new Promise((resolve) => {
       new MutationObserver((_, mo) => {
         const c = document.querySelector('.rip-page .ss-dagger canvas');
         if (!c) return;
         mo.disconnect();
         resolve({ w: c.width, painted: c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0) });
       }).observe(document.body, { childList: true, subtree: true });
-      const cut = () => {
-        if (document.querySelector('#page .ss-stop.now.rv .ss-dagger canvas')?.width > 0) location.hash = '#/stats';
-        else requestAnimationFrame(cut);
-      };
       location.hash = '#/missions';
-      cut();
     }));
-    expect(copy.w).toBeGreaterThan(0);
-    expect(copy.painted, 'the copied dagger canvas has pixels').toBe(true);
+    const inFlight = () => page.evaluate(() => document.querySelector('#page .ss-stop.now.rv .ss-dagger canvas')?.width > 0);
+    let flying = false;
+    for (let t = 0; t < 3000 && !flying; t += 16) {
+      flying = await inFlight();
+      if (!flying) await step();
+    }
+    expect(flying, 'the dagger copy gets a drawing surface while it flies').toBe(true);
+    await page.evaluate(() => (location.hash = '#/stats'));
+    let cut = null;
+    copy.then((c) => { cut = c; }, () => {});
+    for (let t = 0; t < 3000 && !cut; t += 16) await step();
+    expect(cut, 'the page cut copies the dagger').not.toBeNull();
+    expect(cut.w).toBeGreaterThan(0);
+    expect(cut.painted, 'the copied dagger canvas has pixels').toBe(true);
   });
 
   test('a broken dagger.riv (not a Rive file) falls back to the CSS throw without an error', async ({ page }) => {
@@ -2743,6 +2753,17 @@ test.describe('Rive meter (PW-1)', () => {
     }
   });
 
+  test('names in Times New Roman (CI has no Georgia) still leave the meter inside its window', async ({ page }) => {
+    await page.goto('/#/skills');
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+    await expect(page.locator('.crew-row.on')).toHaveCount(1);
+    await page.evaluate(() => document.documentElement.style.setProperty('--f-serif', '"Times New Roman", serif'));
+    await gesture(page);
+    const slot = await page.locator('.crew-row.on .crew-m').evaluate((e) => parseFloat(getComputedStyle(e).width) - parseFloat(getComputedStyle(e).paddingRight));
+    expect(slot, 'the slot stays inside the 92 to 132px window').toBeLessThanOrEqual(132);
+    await expect(meter(page)).toHaveAttribute('data-rive', 'on', runtimeCompiles);
+  });
+
   test('the other rows keep their CSS meters', async ({ page }) => {
     await liveSkills(page);
     await pick(page, 3);
@@ -2821,6 +2842,26 @@ test.describe('Rive page cuts (PW-1)', () => {
     };
     new MutationObserver((_, mo) => look() && mo.disconnect()).observe(document.body, { childList: true, subtree: true });
   }), selector);
+
+  for (const [name, hash, host] of [['rays', '#/contact', '.pg-rays-win'], ['fuse', '#/missions', '.ne-fuse .ne-rive'], ['meter', '#/skills', '.rive-meter']]) {
+    test(`the ${name} art has a drawn frame the moment it replaces the CSS art`, async ({ page }) => {
+      await page.addInitScript((sel) => {
+        window.__atOn = null;
+        new MutationObserver(() => {
+          const h = document.querySelector(`${sel}[data-rive="on"]`);
+          if (!h || window.__atOn !== null) return;
+          const c = h.querySelector('canvas');
+          window.__atOn = c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0);
+        }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-rive'] });
+      }, host);
+      await page.goto(`/${hash}`);
+      await expect(page.locator(`#page ${host}`)).toBeAttached();
+      await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+      await page.keyboard.press('Shift');
+      await expect(page.locator(`#page ${host}`)).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+      expect(await page.evaluate(() => window.__atOn), `the ${name} canvas has pixels when the CSS art steps aside`).toBe(true);
+    });
+  }
 
   test('the rays on CONTACT keep their art in the copy a page cut tears apart', async ({ page }) => {
     await page.goto('/#/contact');

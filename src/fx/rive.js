@@ -110,13 +110,18 @@ export function mountRive(host, { src, artboard, stateMachine, onState, onStop, 
     if (dead) return;
     canvas = document.createElement('canvas');
     host.append(canvas);
+    if (canvas.offsetWidth && canvas.offsetHeight) {
+      const box = getComputedStyle(canvas);
+      size = { width: parseFloat(box.width), height: parseFloat(box.height) };
+      canvas.width = Math.trunc(size.width * devicePixelRatio);
+      canvas.height = Math.trunc(size.height * devicePixelRatio);
+    }
     await new Promise((onLoad, onLoadError) => {
       rive = new lib.Rive({ buffer, canvas, artboard, stateMachine, layout: new lib.Layout({ fit: lib.Fit[fit] }), autoplay: true, onStateChange: onState && ((e) => e.data.forEach(onState)), onLoad, onLoadError });
     });
     if (dead) return;
     inputs = rive.stateMachineInputs(stateMachine);
     pending.forEach((value, name) => apply(name, value));
-    size = { width: canvas.offsetWidth, height: canvas.offsetHeight };
     ro = new ResizeObserver((entries) => {
       size = entries[entries.length - 1].contentRect;
       resize();
