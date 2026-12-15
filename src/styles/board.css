@@ -245,11 +245,13 @@ body[data-mode="board"] .hud-tl { display: none; } /* the tiny rotated status ta
 .pl-blade i { position: absolute; inset: 0; background: var(--red); clip-path: polygon(0 26%, 100% 0, 97% 100%, 0 78%); }
 .pl-star { position: absolute; z-index: 3; left: -.62em; top: 50%; width: .56em; height: .56em; margin-top: -.3em; background: var(--yellow); opacity: 0; transform: scale(0) rotate(-90deg);
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(2px 2px 0 var(--black)); transition: transform .2s var(--ease-pop), opacity .1s; }
+.pl-item > .rive-star { z-index: 3; left: -.62em; top: 50%; width: .56em; height: .56em; margin-top: -.3em; }
 .pl-item.on { scale: 1.16; translate: .18em 0; opacity: 1; }
 .pl-item.on .pl-blade { scale: 1; }
 .pl-item.on .pl-star { opacity: 1; transform: scale(1) rotate(0); animation: cmd-boil .9s steps(3) infinite; }
 .pl-item.on.seen::after { display: none; }
-.pl-item:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.pl-item:focus-visible { outline: none; }
+.pl-item:focus-visible:not(.on) { outline: 3px solid var(--yellow); outline-offset: 2px; }
 @keyframes cmd-boil { 33% { rotate: 8deg; } 66% { rotate: -6deg; } }
 
 /* what's inside the picked chapter: three proof stickers fanned in the middle (the eye's path runs

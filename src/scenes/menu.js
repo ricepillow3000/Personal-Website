@@ -5,6 +5,7 @@ import { PLAIN } from '../data/script.js';
 import { sfx } from '../audio/audio.js';
 import { scramble } from '../fx/kinetic.js';
 import { cutType } from '../ui/cuttype.js';
+import { mountStar } from '../fx/rive.js';
 
 /* The menu (opened from the MENU button), Nov 19, from John's command-select reference (an
    original design: no character, no hand, our own shapes and words): a red field on the left with
@@ -71,10 +72,12 @@ export function createMenu(go) {
     });
   }
 
+  let pickStar = null;
   function select(b, quiet) {
     if (b.classList.contains('on')) return; // already selected (mouse then focus): no second sound
     stair.querySelectorAll('.stair-item').forEach((x) => x.classList.toggle('on', x === b));
     stair.classList.add('has-on');
+    (pickStar ||= mountStar())(b);
     const i = MENU_ITEMS.findIndex((m) => m.id === b.dataset.go);
     // the picked item's number in big cut-out digits, and its name huge at the bottom
     num.innerHTML = [...String(i + 1).padStart(2, '0')].map((d, k) => `<span class="mn-d mn-d${k}">${d}</span>`).join('');

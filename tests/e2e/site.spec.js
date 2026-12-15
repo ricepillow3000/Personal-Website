@@ -1078,6 +1078,32 @@ test('THE PLAN: a mouse resting where a chapter slides in does not steal the pic
   await expect(page.locator('#board .pl-item.on')).toHaveAttribute('data-ch', 'contact');
 });
 
+test('THE PLAN: a keyboard-focused chapter is picked and has no gold focus ring (focus does what hover does)', async ({ page }) => {
+  await openBoard(page);
+  await page.keyboard.press('Tab');
+  await page.locator('.pl-item[data-ch="missions"]').focus();
+  const item = page.locator('#board .pl-item:focus-visible');
+  await expect(item).toHaveAttribute('data-ch', 'missions');
+  await expect(item).toHaveClass(/\bon\b/);
+  await expect(item).toHaveCSS('outline-style', 'none');
+});
+
+test('THE PLAN: a focused chapter that is not the picked one shows a gold focus ring (so Enter never opens one you cannot see)', async ({ page }) => {
+  await openBoard(page);
+  await page.keyboard.press('Tab');
+  await page.locator('.pl-item[data-ch="side-quests"]').focus();
+  await expect(page.locator('#board .pl-item.on')).toHaveAttribute('data-ch', 'side-quests');
+  const first = await page.locator('#board .pl-item[data-ch="stats"]').boundingBox();
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  await page.mouse.move(first.x + first.width / 2 + 6, first.y + first.height / 2 + 2);
+  await expect(page.locator('#board .pl-item.on')).toHaveAttribute('data-ch', 'stats');
+  await page.mouse.move(2, 2);
+  const focused = page.locator('#board .pl-item:focus-visible');
+  await expect(focused).toHaveAttribute('data-ch', 'side-quests');
+  await expect(focused).not.toHaveClass(/\bon\b/);
+  await expect(focused).toHaveCSS('outline-style', 'solid');
+});
+
 test('contact plate: LinkedIn, GitHub and email sit at the very top of every screen, readable and tappable', async ({ page, isMobile }) => {
   for (const r of ['/#/board', '/#/missions', '/#/contact', '/#/quick']) {
     await page.goto(r);
@@ -2179,4 +2205,856 @@ test('the PDF resume shows its project links in link blue so a recruiter can see
     for (let i = 0; i < pixels.length; i += 3) if (pixels[i + 2] > 150 && pixels[i] < 120 && pixels[i + 1] < 120) blue++;
     expect(blue, `${name} is drawn in link blue`).toBeGreaterThan(5);
   }
+});
+
+const riveRuntimeStarts = { timeout: 20000 };
+const riveQuiet = (page) => page.addInitScript(() => localStorage.setItem('jn-resume-v1', JSON.stringify({ v: 2, settings: { sound: false, soundChosen: true, music: 0.5, reduceMotion: null }, active: null, slots: [] })));
+
+test.describe('Rive (PW-1)', () => {
+  const runtimeFiles = () => readdirSync('dist/assets').filter((f) => f.endsWith('.wasm') || (f.endsWith('.js') && readFileSync(join('dist/assets', f), 'utf8').includes('jsdelivr.net/npm/')));
+  const riveHits = (page) => {
+    const hits = [];
+    const names = runtimeFiles();
+    page.on('request', (r) => { if (/\.riv(\?|$)/.test(r.url()) || names.some((f) => r.url().endsWith(f))) hits.push(r.url()); });
+    return hits;
+  };
+  const star = (page) => page.locator('.rive-star');
+  const gesture = (page) => page.keyboard.press('Shift');
+
+  test('with reduced motion THE PLAN never loads the runtime, the wasm or the file', async ({ page }) => {
+    expect(runtimeFiles().length, 'the build holds the Rive runtime').toBeGreaterThan(0);
+    const hits = riveHits(page);
+    await openBoard(page);
+    await gesture(page);
+    await page.waitForLoadState('networkidle');
+    expect(hits).toEqual([]);
+  });
+
+  test.describe('with motion on', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('the title first screen loads nothing of Rive', async ({ page }) => {
+      const hits = riveHits(page);
+      await page.goto('/');
+      await expect(page.locator('#pressStart')).toBeVisible();
+      await gesture(page);
+      await page.waitForLoadState('networkidle');
+      expect(hits).toEqual([]);
+    });
+
+    test('with a fake clock 7 seconds pass and nothing of Rive loads until a person moves or taps', async ({ page, isMobile }) => {
+      await riveQuiet(page);
+      await page.clock.install();
+      const hits = riveHits(page);
+      await openBoard(page);
+      await page.clock.runFor(7000);
+      await page.waitForLoadState('networkidle');
+      expect(hits, 'no clock loads the runtime').toEqual([]);
+      await expect(page.locator('[data-rive="on"]')).toHaveCount(0);
+      if (isMobile) await page.touchscreen.tap(2, 2);
+      else await page.mouse.move(40, 40);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      expect(hits.length, 'the person arriving loads the runtime and the file').toBeGreaterThan(0);
+    });
+
+    test('after a gesture the star goes live and the wasm comes from our own origin', async ({ page }) => {
+      const wasm = [];
+      page.on('response', (r) => { if (r.url().endsWith('.wasm')) wasm.push(r.url()); });
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      expect(wasm.map((u) => new URL(u).origin)).toEqual([new URL(page.url()).origin]);
+    });
+
+    test('picking another chapter pops the star and moves it there', async ({ page }) => {
+      await page.addInitScript(() => { window.__riveLog = []; });
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      const other = page.locator('#board .pl-item').nth(2);
+      await other.focus();
+      await expect(other).toHaveClass(/\bon\b/);
+      await expect(other.locator('.rive-star')).toHaveCount(1);
+      const log = await page.evaluate(() => window.__riveLog);
+      expect(log.filter((e) => e.src.endsWith('star.riv') && e.input === 'pop').length).toBeGreaterThan(0);
+    });
+
+    test('an input the file does not have is not logged (a renamed input fails a test instead of passing quietly)', async ({ page }) => {
+      await page.addInitScript(() => { window.__riveLog = []; });
+      const renamed = Buffer.from(readFileSync('public/assets/rive/star.riv').toString('latin1').replaceAll('pop', 'pap'), 'latin1');
+      await page.route('**/assets/rive/star.riv', (r) => r.fulfill({ body: renamed }));
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      const other = page.locator('#board .pl-item').nth(2);
+      await other.focus();
+      await expect(other).toHaveClass(/\bon\b/);
+      const log = await page.evaluate(() => window.__riveLog.filter((e) => e.src.endsWith('star.riv')).map((e) => e.input));
+      expect(log).toContain('picked');
+      expect(log).not.toContain('pop');
+    });
+
+    test('the newest word from the visibility watcher wins (a host that scrolled away again never loads)', async ({ page }) => {
+      await page.addInitScript(() => {
+        const Real = window.IntersectionObserver;
+        window.IntersectionObserver = class extends Real {
+          constructor(cb, o) { super(cb, o); this.cb = cb; }
+          observe(el) {
+            if (el.classList.contains('rive-star')) queueMicrotask(() => this.cb([{ target: el, isIntersecting: true }, { target: el, isIntersecting: false }], this));
+            else super.observe(el);
+          }
+        };
+      });
+      const hits = riveHits(page);
+      await openBoard(page);
+      await gesture(page);
+      await page.waitForLoadState('networkidle');
+      expect(hits).toEqual([]);
+      await expect(star(page)).not.toHaveAttribute('data-rive', 'on');
+    });
+
+    test('a busy browser that hands the visibility watcher a leave and an enter together still starts the SAVE DATA star', async ({ page }) => {
+      await page.addInitScript(() => {
+        const Real = window.IntersectionObserver;
+        window.IntersectionObserver = class extends Real {
+          constructor(cb, o) {
+            const queue = [];
+            super((entries, obs) => {
+              if (!queue.length) {
+                let frames = 0;
+                const flush = () => (++frames < 90 ? requestAnimationFrame(flush) : cb(queue.splice(0), obs));
+                requestAnimationFrame(flush);
+              }
+              queue.push(...entries);
+            }, o);
+          }
+        };
+      });
+      await page.goto('/');
+      await page.locator('#pressStart').click();
+      await expect(page.locator('#saves .sv-slot').first()).toBeVisible();
+      await expect(page.locator('.sv-li > .rive-star')).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    });
+
+    test('turning reduced motion on mid-visit stops a live star and today\'s star shows', async ({ page }) => {
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(star(page)).toHaveAttribute('data-rive', 'off');
+      await expect(page.locator('#board .pl-item.on .pl-star')).toHaveCSS('visibility', 'visible');
+    });
+
+    test('a live star prints no Rive warning to the console', async ({ page }) => {
+      const said = [];
+      page.on('console', (m) => said.push(m.text()));
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      expect(said.filter((t) => /\[Rive\]|deprecated/i.test(t))).toEqual([]);
+    });
+
+    test('a broken star.riv (not a Rive file) falls back to the CSS star without a sound', async ({ page }) => {
+      const errors = errorsOf(page);
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      await page.route('**/assets/rive/star.riv', (r) => r.fulfill({ body: 'not a rive file' }));
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'off');
+      await expect(page.locator('#board .pl-item.on .pl-star')).toHaveCSS('opacity', '1');
+      expect(errors).toEqual([]);
+    });
+
+    test('a star.riv that cannot load at all falls back too (only the browser\'s own network line is allowed)', async ({ page }) => {
+      const errors = errorsOf(page);
+      page.on('console', (m) => m.type() === 'error' && !m.location().url.endsWith('star.riv') && errors.push(m.text()));
+      await page.route('**/assets/rive/star.riv', (r) => r.abort());
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'off');
+      await expect(page.locator('#board .pl-item.on .pl-star')).toHaveCSS('opacity', '1');
+      expect(errors).toEqual([]);
+    });
+
+    test('with the real CSP header the star still goes live', async ({ page }) => {
+      const csp = JSON.parse(readFileSync('vercel.json', 'utf8')).headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy').value;
+      await page.addInitScript(() => {
+        window.__csp = [];
+        document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+      });
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, headers: { ...res.headers(), 'content-security-policy': csp } });
+      });
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      expect((await page.evaluate(() => window.__csp)).filter((v) => !v.endsWith(' inline'))).toEqual([]);
+      await page.unrouteAll({ behavior: 'wait' });
+    });
+
+    test('no sideways scroll with the star live', async ({ page }) => {
+      await openBoard(page);
+      await gesture(page);
+      await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  });
+});
+
+test.describe('Rive rays (PW-1)', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test.beforeEach(({ page }) => page.addInitScript(() => {
+    localStorage.setItem('jn-resume-v1', JSON.stringify({ v: 2, settings: { sound: false, soundChosen: true, music: 0.5, reduceMotion: null }, active: null, slots: [] }));
+    window.__riveLog = [];
+  }));
+  const win = (page) => page.locator('#page .pg-rays-win');
+  const gesture = (page) => page.keyboard.press('Shift');
+  const box = (page, sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; });
+  const settled = (page) => expect.poll(() => page.locator('#ccard').evaluate((c) => /^(none|matrix\(1, 0, 0, 1, 0, 0\)|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1\))$/.test(getComputedStyle(c).transform))).toBe(true);
+
+  test('on CONTACT the rays go live in their window, cover it, and turn round the card', async ({ page }) => {
+    await page.goto('/#/contact');
+    await gesture(page);
+    await expect(win(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    await expect(win(page).locator('canvas')).toHaveCount(1);
+    await expect(win(page).locator('.pg-rays')).toBeHidden();
+    await settled(page);
+    const w = await box(page, '#page .pg-rays-win'), c = await box(page, '#page .pg-rays-win canvas'), card = await box(page, '#ccard');
+    expect(c.x <= w.x + 0.5 && c.y <= w.y + 0.5 && c.r >= w.r - 0.5 && c.b >= w.b - 0.5, 'the art covers its whole window').toBe(true);
+    expect(Math.abs(c.cx - card.cx)).toBeLessThan(2);
+    expect(Math.abs(c.cy - card.cy)).toBeLessThan(2);
+    expect(await page.evaluate(() => [document.scrollingElement, document.querySelector('#screen-page')].every((s) => s.scrollWidth <= s.clientWidth))).toBe(true);
+  });
+
+  test('a rays punch only ever comes right when the card lands, and a replaced page stops its rays', async ({ page }) => {
+    await page.addInitScript(() => {
+      const landed = function (e) {
+        const c = document.querySelector('#ccard');
+        e.landed = !!c && Math.abs(c.getBoundingClientRect().width - c.offsetWidth) < 0.5;
+        return Array.prototype.push.call(this, e);
+      };
+      window.__riveLog = [];
+      window.__riveLog.push = landed;
+      window.__riveSent = [];
+      window.__riveSent.push = landed;
+    });
+    const lands = () => page.evaluate(() => window.__riveLog.filter((e) => e.src.endsWith('rays.riv') && e.input === 'land').map((e) => e.landed));
+    const sentLands = () => page.evaluate(() => window.__riveSent.filter((e) => e.src.endsWith('rays.riv') && e.input === 'land').map((e) => e.landed));
+    await page.goto('/#/contact');
+    await gesture(page);
+    await expect(win(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    await settled(page);
+    await expect.poll(sentLands).toEqual([true]);
+    await page.evaluate(() => { window.__oldWin = document.querySelector('#page .pg-rays-win'); });
+    await page.evaluate(() => (location.hash = '#/stats'));
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
+    await expect.poll(() => page.evaluate(() => window.__oldWin.dataset.rive)).toBe('off');
+    await page.evaluate(() => (location.hash = '#/contact'));
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'contact');
+    await expect(win(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    await settled(page);
+    await expect.poll(sentLands).toEqual([true, true]);
+    expect((await lands()).every(Boolean)).toBe(true);
+    await expect(page.locator('#page canvas')).toHaveCount(1);
+  });
+
+  test('opening CONTACT by link and then arriving never kicks the rays late, a land sent before the art loads is dropped', async ({ page }) => {
+    await page.goto('/#/contact');
+    await settled(page);
+    await gesture(page);
+    await expect(win(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    expect(await page.evaluate(() => window.__riveLog.filter((e) => e.input === 'land'))).toEqual([]);
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625 });
+    test('the rays canvas holds no more pixels than its window needs, and the art still covers the window', async ({ page }) => {
+      await page.goto('/#/contact');
+      await gesture(page);
+      await expect(win(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      const m = await page.evaluate(() => {
+        const w = document.querySelector('#page .pg-rays-win'), c = w.querySelector('canvas'), s = getComputedStyle(w);
+        return { cw: c.width, ch: c.height, ww: parseFloat(s.width) * devicePixelRatio, wh: parseFloat(s.height) * devicePixelRatio };
+      });
+      expect(m.cw).toBeLessThanOrEqual(m.ww + 1);
+      expect(m.ch).toBeLessThanOrEqual(m.wh + 1);
+      const w = await box(page, '#page .pg-rays-win'), c = await box(page, '#page .pg-rays-win canvas');
+      expect(c.x <= w.x + 0.5 && c.y <= w.y + 0.5 && c.r >= w.r - 0.5 && c.b >= w.b - 0.5, 'the art covers its whole window').toBe(true);
+    });
+  });
+
+  test('with reduced motion there is no rays.riv, only today\'s rays', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const hits = [];
+    page.on('request', (r) => /rays\.riv/.test(r.url()) && hits.push(r.url()));
+    await page.goto('/#/contact');
+    await gesture(page);
+    await page.waitForLoadState('networkidle');
+    expect(hits).toEqual([]);
+    await expect(win(page).locator('canvas')).toHaveCount(0);
+    await expect(win(page).locator('.pg-rays')).toBeVisible();
+    expect(await win(page).locator('.pg-rays').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('repeating-conic-gradient');
+  });
+
+  test('a broken rays.riv (not a Rive file) keeps today\'s turning rays without a sound', async ({ page }) => {
+    const errors = errorsOf(page);
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.route('**/assets/rive/rays.riv', (r) => r.fulfill({ body: 'not a rive file' }));
+    await page.goto('/#/contact');
+    await gesture(page);
+    await expect(win(page)).toHaveAttribute('data-rive', 'off');
+    await expect(win(page).locator('canvas')).toHaveCount(0);
+    await expect(win(page).locator('.pg-rays')).toBeVisible();
+    await expect(win(page).locator('.pg-rays')).toHaveCSS('animation-name', 'rays');
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Rive fuse (PW-1)', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test.beforeEach(({ page }) => riveQuiet(page));
+  const host = (page) => page.locator('#page .ne-fuse .ne-rive');
+  const bar = (page) => page.locator('#page .ne-fuse i');
+  const sample = (page) => page.evaluate(() => {
+    const log = window.__riveLog.filter((e) => e.src.endsWith('fuse.riv'));
+    const last = (input) => log.filter((e) => e.input === input).at(-1)?.value;
+    const fill = Number(/scaleX\(([\d.]+)\)/.exec(document.querySelector('#page .ne-fuse i').style.transform)[1]);
+    return { progress: last('progress'), cooling: last('cooling'), bar: fill * 100, bursts: log.filter((e) => e.input === 'burst').length };
+  });
+  async function atTheBottom(page) {
+    await page.addInitScript(() => { window.__riveLog = []; });
+    await page.goto('/#/missions');
+    await expect(page.locator('#page .next-ep')).toBeVisible();
+    await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+    await page.mouse.move(200, 400);
+    await page.keyboard.press('Shift');
+  }
+
+  test('pushing at the bottom drives the fuse: progress is the real fuse, cooling when you let go', async ({ page }) => {
+    const errors = errorsOf(page);
+    await atTheBottom(page);
+    await expect(host(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    await expect(bar(page)).toHaveCSS('visibility', 'hidden');
+    const box = await page.evaluate(() => ({ canvas: document.querySelector('#page .ne-rive canvas').getBoundingClientRect().width, track: document.querySelector('#page .ne-fuse').clientWidth }));
+    expect(Math.abs(box.canvas - box.track)).toBeLessThan(1);
+    let pushed;
+    await expect.poll(async () => {
+      await page.mouse.wheel(0, 60);
+      pushed = await sample(page);
+      return pushed.progress;
+    }).toBeGreaterThan(0);
+    expect(pushed.progress).toBeCloseTo(pushed.bar, 0);
+    expect(pushed.cooling).toBe(false);
+    let cooling;
+    await expect.poll(async () => (cooling = await sample(page)).cooling).toBe(true);
+    expect(cooling.progress).toBeCloseTo(cooling.bar, 0);
+    expect(cooling.progress).toBeLessThan(pushed.progress);
+    await expect.poll(async () => (await sample(page)).progress).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('a full fuse still rolls the next chapter with Rive on, and it bursts', async ({ page }) => {
+    const errors = errorsOf(page);
+    await atTheBottom(page);
+    await expect(host(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+    await page.locator('#screen-page').evaluate((sc) => new Promise((done) => {
+      const push = () => {
+        if (document.body.dataset.screen !== 'missions') return done();
+        sc.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true }));
+        requestAnimationFrame(push);
+      };
+      push();
+    }));
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+    const log = await page.evaluate(() => window.__riveLog.filter((e) => e.src.endsWith('fuse.riv')).map((e) => e.input));
+    expect(log).toContain('burst');
+    expect(errors).toEqual([]);
+  });
+
+  test('with reduced motion the fuse never asks for fuse.riv and keeps its striped bar', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const hits = [];
+    page.on('request', (r) => r.url().includes('fuse.riv') && hits.push(r.url()));
+    await atTheBottom(page);
+    await expect(host(page)).toHaveAttribute('data-rive', 'off');
+    await expect(bar(page)).toHaveCSS('visibility', 'visible');
+    await expect.poll(async () => { await page.mouse.wheel(0, 60); return (await sample(page)).bar; }).toBeGreaterThan(0);
+    await page.waitForLoadState('networkidle');
+    expect(hits).toEqual([]);
+  });
+
+  test('a broken fuse.riv keeps the striped bar working, without a sound', async ({ page }) => {
+    const errors = errorsOf(page);
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.route('**/assets/rive/fuse.riv', (r) => r.fulfill({ body: 'not a rive file' }));
+    await atTheBottom(page);
+    await expect(host(page)).toHaveAttribute('data-rive', 'off');
+    await expect(bar(page)).toHaveCSS('visibility', 'visible');
+    await expect.poll(async () => { await page.mouse.wheel(0, 60); return (await sample(page)).bar; }).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Rive dagger (PW-1)', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test.beforeEach(({ page }) => riveQuiet(page));
+  test.describe.configure({ timeout: 60000 });
+  const watch = (page) => page.addInitScript(() => {
+    window.__riveLog = [];
+    window.__dag = { canvases: [], host: null, started: [] };
+    document.addEventListener('animationstart', (e) => window.__dag.started.push(e.animationName));
+    const clear = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...a) { this.canvas.__draws = (this.canvas.__draws || 0) + 1; return clear.apply(this, a); };
+    const box = (c) => {
+      const { data, width, height } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      let top = -1, bottom = -1;
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > 128) { if (top < 0) top = y; bottom = y; break; }
+      const r = c.getBoundingClientRect();
+      return { y: r.top + (top * r.height) / height, height: ((bottom - top + 1) * r.height) / height };
+    };
+    new MutationObserver((ms) => ms.forEach((m) => {
+      if (m.type === 'attributes') {
+        if (!window.__dag.landed && m.target.matches('.ss-stop.rv.stab')) window.__dag.landed = { tile: m.target.querySelector('.ss-dot').getBoundingClientRect().toJSON(), drawn: box(window.__dag.host.querySelector('canvas')) };
+        return;
+      }
+      m.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1 || !n.closest('.stop-strip')) return;
+        if (n.matches('.rive-dagger')) window.__dag.host = n;
+        [n, ...n.querySelectorAll('canvas')].forEach((c) => c.localName === 'canvas' && !window.__dag.canvases.includes(c) && window.__dag.canvases.push(c));
+      });
+    })).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  const drawsOver10Frames = (page) => page.evaluate(async () => {
+    const sum = () => window.__dag.canvases.reduce((n, c) => n + (c.__draws || 0), 0);
+    const before = sum();
+    for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
+    return sum() - before;
+  });
+  const throws = (page) => page.evaluate(() => window.__riveLog.filter((e) => e.src.endsWith('dagger.riv') && e.input === 'throw').length);
+  const go = async (page, id) => {
+    await page.evaluate((id) => { location.hash = `#/${id}`; }, id);
+    await expect(page.locator('body')).toHaveAttribute('data-screen', id, { timeout: 10000 });
+    await expect(page.locator('#page .ss-dot.now')).toHaveAttribute('href', `#/${id}`);
+  };
+  const riveLive = async (page) => {
+    await page.goto('/#/stats');
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
+    await page.keyboard.press('Shift');
+    await page.waitForFunction(() => window.__dag.host?.dataset.rive === 'on', null, { timeout: 15000 });
+    await expect(page.locator('#page .ss-stop.now')).toHaveClass(/\bin\b/, { timeout: 10000 });
+  };
+  const stop = (page) => page.locator('#page .ss-stop.now');
+
+  test('arriving at a chapter with Rive on throws the dagger once and its point lands in the ticket', async ({ page }) => {
+    await watch(page);
+    await riveLive(page);
+    await go(page, 'missions');
+    await expect(stop(page)).toHaveClass(/\bin\b/, { timeout: 10000 });
+    const { tile, drawn } = await page.evaluate(() => window.__dag.landed);
+    expect(drawn.height).toBeGreaterThan(40);
+    expect(drawn.y + drawn.height).toBeGreaterThan(tile.y);
+    expect(drawn.y).toBeLessThan(tile.y - 20);
+    expect(await throws(page)).toBe(1);
+  });
+
+  test('once it rests: the still picture, nothing animating in the strip, and Rive stops drawing', async ({ page }) => {
+    await watch(page);
+    await riveLive(page);
+    await go(page, 'missions');
+    await expect(stop(page)).toHaveClass(/\bin\b/, { timeout: 10000 });
+    await expect(stop(page)).not.toHaveClass(/\bstab\b/);
+    expect(await throws(page)).toBe(1);
+    await expect(stop(page).locator('.ss-dagger img')).toBeVisible();
+    await expect(stop(page).locator('.ss-dagger')).toHaveCSS('opacity', '1');
+    expect(await page.evaluate(() => { const s = document.querySelector('#page .stop-strip'); return document.getAnimations().filter((a) => s.contains(a.effect?.target)).length; })).toBe(0);
+    expect(await page.evaluate(() => window.__dag.canvases.reduce((n, c) => n + (c.__draws || 0), 0))).toBeGreaterThan(0);
+    await expect.poll(() => drawsOver10Frames(page)).toBe(0);
+  });
+
+  test('three chapters in a row (leaving mid-rattle) leave no dagger running behind', async ({ page }) => {
+    await watch(page);
+    await riveLive(page);
+    for (const id of ['missions', 'skills']) {
+      await go(page, id);
+      await page.waitForFunction(() => document.querySelector('#page .ss-stop.now.stab'), null, { timeout: 10000 });
+    }
+    await go(page, 'side-quests');
+    await expect(stop(page)).toHaveClass(/\bin\b/, { timeout: 10000 });
+    expect(await throws(page)).toBe(3);
+    const where = await page.evaluate(() => window.__dag.canvases.filter((c) => c.isConnected).map((c) => !!c.closest('#page .ss-stop.now')));
+    expect(where.every(Boolean)).toBe(true);
+    await expect.poll(() => drawsOver10Frames(page)).toBe(0);
+  });
+
+  test('the dagger canvas is sized from its untransformed box while it is thrown (a tilted host does not stretch it)', async ({ page }) => {
+    await watch(page);
+    await riveLive(page);
+    await go(page, 'missions');
+    const off = await (await page.waitForFunction(() => {
+      const live = document.querySelector('#page .ss-stop.now.stab') && [...document.querySelectorAll('[data-rive="on"] > canvas')];
+      return live?.length ? live.map((c) => {
+        const s = getComputedStyle(c);
+        return { w: c.width - parseFloat(s.width) * devicePixelRatio, h: c.height - parseFloat(s.height) * devicePixelRatio };
+      }) : null;
+    }, null, { timeout: 10000 })).jsonValue();
+    expect(off.length).toBeGreaterThan(0);
+    off.forEach((o) => { expect(Math.abs(o.w)).toBeLessThanOrEqual(1); expect(Math.abs(o.h)).toBeLessThanOrEqual(1); });
+  });
+
+  test('a live dagger prints no Rive warning to the console', async ({ page }) => {
+    const said = [];
+    page.on('console', (m) => said.push(m.text()));
+    await watch(page);
+    await riveLive(page);
+    await go(page, 'missions');
+    await expect(stop(page)).toHaveClass(/\bin\b/, { timeout: 10000 });
+    expect(said.filter((t) => /\[Rive\]|deprecated/i.test(t))).toEqual([]);
+  });
+
+  test('reduced motion turned on mid-throw leaves the CSS dagger showing', async ({ page }) => {
+    await watch(page);
+    await riveLive(page);
+    await go(page, 'missions');
+    await page.waitForFunction(() => document.querySelector('#page .ss-stop.now.rv'), null, { timeout: 10000 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => window.__dag.host.dataset.rive === 'off', null, { timeout: 10000 });
+    await expect(stop(page).locator('.ss-dagger img')).toHaveCSS('visibility', 'visible');
+    await expect(stop(page).locator('.ss-dagger-back img')).toHaveCSS('visibility', 'visible');
+    await expect(stop(page).locator('.ss-dagger canvas')).toBeHidden();
+    await expect(stop(page)).toHaveClass(/\bin\b/);
+    await expect(stop(page)).not.toHaveClass(/\b(rv|stab)\b/);
+  });
+
+  test('a page cut mid-throw copies the dagger\'s front picture with its pixels', async ({ page }) => {
+    await page.clock.install();
+    await watch(page);
+    await riveLive(page);
+    await page.clock.pauseAt(Date.now() + 600000);
+    const step = () => page.clock.runFor(16);
+    const copy = page.evaluate(() => new Promise((resolve) => {
+      new MutationObserver((_, mo) => {
+        const c = document.querySelector('.rip-page .ss-dagger canvas');
+        if (!c) return;
+        mo.disconnect();
+        resolve({ w: c.width, painted: c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0) });
+      }).observe(document.body, { childList: true, subtree: true });
+      location.hash = '#/missions';
+    }));
+    const inFlight = () => page.evaluate(() => document.querySelector('#page .ss-stop.now.rv .ss-dagger canvas')?.width > 0);
+    let flying = false;
+    for (let t = 0; t < 3000 && !flying; t += 16) {
+      flying = await inFlight();
+      if (!flying) await step();
+    }
+    expect(flying, 'the dagger copy gets a drawing surface while it flies').toBe(true);
+    await page.evaluate(() => (location.hash = '#/stats'));
+    let cut = null;
+    copy.then((c) => { cut = c; }, () => {});
+    for (let t = 0; t < 3000 && !cut; t += 16) await step();
+    expect(cut, 'the page cut copies the dagger').not.toBeNull();
+    expect(cut.w).toBeGreaterThan(0);
+    expect(cut.painted, 'the copied dagger canvas has pixels').toBe(true);
+  });
+
+  test('a broken dagger.riv (not a Rive file) falls back to the CSS throw without an error', async ({ page }) => {
+    const errors = errorsOf(page);
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await watch(page);
+    await page.route('**/assets/rive/dagger.riv', (r) => r.fulfill({ body: 'not a rive file' }));
+    await page.goto('/#/stats');
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
+    await page.keyboard.press('Shift');
+    await page.waitForFunction(() => window.__dag.host?.dataset.rive === 'off', null, { timeout: 15000 });
+    await expect(stop(page)).toHaveClass(/\bin\b/, { timeout: 10000 });
+    await page.evaluate(() => { window.__dag.started.length = 0; });
+    await go(page, 'missions');
+    await expect(stop(page)).toHaveClass(/\bin\b/, { timeout: 10000 });
+    expect(await page.evaluate(() => window.__dag.started)).toContain('ss-throw');
+    expect(await throws(page)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('no dagger.riv is fetched and the dagger is already in, still', async ({ page }) => {
+      const hits = [];
+      page.on('request', (r) => r.url().includes('dagger.riv') && hits.push(r.url()));
+      await page.goto('/#/missions');
+      await page.keyboard.press('Shift');
+      await expect(stop(page)).toHaveClass(/\bin\b/);
+      await expect(stop(page)).not.toHaveClass(/\bstab\b/);
+      await expect(stop(page).locator('.ss-dagger')).toHaveCSS('opacity', '1');
+      await page.waitForLoadState('networkidle');
+      expect(hits).toEqual([]);
+    });
+  });
+});
+
+test.describe('Rive meter (PW-1)', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test.beforeEach(({ page }) => riveQuiet(page));
+  const meter = (page) => page.locator('.rive-meter');
+  const rows = (page) => page.locator('.crew-row');
+  const gesture = (page) => page.keyboard.press('Shift');
+  const levelOf = (row) => row.locator('.crew-lv').evaluate((e) => (e.lastChild.textContent === 'MAX' ? 10 : Number(e.lastChild.textContent)));
+  const noSideways = (page) => page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth);
+  const runtimeCompiles = { timeout: 20000 };
+  async function liveSkills(page) {
+    await page.goto('/#/skills');
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+    await expect(page.locator('.crew-row.on')).toHaveCount(1);
+    await gesture(page);
+    await expect(meter(page)).toHaveAttribute('data-rive', 'on', runtimeCompiles);
+  }
+  const pick = async (page, i) => {
+    const row = rows(page).nth(i);
+    await expect(row).toBeVisible();
+    await row.focus();
+    await expect(row).toHaveClass(/\bon\b/);
+    return row;
+  };
+  const everyBlockShows = (page, rowsSel) => page.locator(`${rowsSel} .crew-m > b`).evaluateAll((els) => els.every((b) => getComputedStyle(b).visibility === 'visible'));
+  const overlap = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+  test('picking three rows sends the meter each row\'s real level and a pop', async ({ page }) => {
+    await page.addInitScript(() => { window.__riveLog = []; });
+    await liveSkills(page);
+    for (const i of [2, 3, 7]) {
+      await page.evaluate(() => { window.__riveLog.length = 0; });
+      const row = await pick(page, i);
+      const log = (await page.evaluate(() => window.__riveLog)).filter((e) => e.src.endsWith('meter.riv'));
+      expect(log.filter((e) => e.input === 'level').map((e) => e.value), `row ${i}`).toEqual([await levelOf(row)]);
+      expect(log.filter((e) => e.input === 'pop'), `row ${i}`).toHaveLength(1);
+    }
+  });
+
+  test('the Rive meter sits on the picked row\'s meter', async ({ page }) => {
+    await liveSkills(page);
+    for (const i of [3, 7]) {
+      const row = await pick(page, i);
+      await expect(row.locator('.crew-m > .rive-meter')).toHaveCount(1);
+      await expect(row.locator('.rive-meter canvas')).toBeVisible();
+      const [box, host, art] = await row.evaluate((r) => ['.crew-m', '.rive-meter', '.rive-meter canvas'].map((sel) => {
+        const { x, y, width, height } = r.querySelector(sel).getBoundingClientRect();
+        return { x, y, width, height };
+      }));
+      expect(overlap(host, box) / (host.width * host.height + box.width * box.height - overlap(host, box)), `row ${i} host`).toBeGreaterThanOrEqual(0.9);
+      expect(overlap(art, box) / (box.width * box.height), `row ${i} drawing`).toBeGreaterThanOrEqual(0.9);
+    }
+  });
+
+  test('names in Times New Roman (CI has no Georgia) still leave the meter inside its window', async ({ page }) => {
+    await page.goto('/#/skills');
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+    await expect(page.locator('.crew-row.on')).toHaveCount(1);
+    await page.evaluate(() => document.documentElement.style.setProperty('--f-serif', '"Times New Roman", serif'));
+    await gesture(page);
+    const slot = await page.locator('.crew-row.on .crew-m').evaluate((e) => parseFloat(getComputedStyle(e).width) - parseFloat(getComputedStyle(e).paddingRight));
+    expect(slot, 'the slot stays inside the 92 to 132px window').toBeLessThanOrEqual(132);
+    await expect(meter(page)).toHaveAttribute('data-rive', 'on', runtimeCompiles);
+  });
+
+  test('the other rows keep their CSS meters', async ({ page }) => {
+    await liveSkills(page);
+    await pick(page, 3);
+    await expect.poll(() => page.locator('.crew-m > b').evaluateAll((els) => els.filter((b) => getComputedStyle(b).visibility === 'hidden').map((b) => b.closest('.crew-row').classList.contains('on')))).toEqual(Array(10).fill(true));
+    await expect(page.locator('.crew-row:not(.on) .crew-m > b.f').first()).toBeVisible();
+    await expect.poll(() => everyBlockShows(page, '.crew-row:not(.on)')).toBe(true);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('no meter.riv is fetched', async ({ page }) => {
+      const hits = [];
+      page.on('request', (r) => /meter\.riv(\?|$)/.test(r.url()) && hits.push(r.url()));
+      await page.goto('/#/skills');
+      await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+      await gesture(page);
+      await pick(page, 3);
+      await expect(meter(page)).toHaveAttribute('data-rive', 'off');
+      await page.waitForLoadState('networkidle');
+      expect(hits).toEqual([]);
+    });
+  });
+
+  test('a broken meter.riv keeps today\'s meters without an error', async ({ page }) => {
+    const errors = errorsOf(page);
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.route('**/assets/rive/meter.riv', (r) => r.fulfill({ body: 'not a rive file' }));
+    await page.goto('/#/skills');
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+    await gesture(page);
+    await expect(meter(page)).toHaveAttribute('data-rive', 'off');
+    const row = await pick(page, 3);
+    await expect(row.locator('.crew-m > b.t')).toBeVisible();
+    await expect.poll(() => everyBlockShows(page, '.crew-row')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('on a 900px screen, where the meter box is stretched three times wider than the art', () => {
+    test.use({ viewport: { width: 900, height: 1000 } });
+    test('the picked row keeps its CSS blocks and no meter.riv is fetched', async ({ page }) => {
+      const hits = [];
+      page.on('request', (r) => /meter\.riv(\?|$)/.test(r.url()) && hits.push(r.url()));
+      await page.goto('/#/skills');
+      await expect(page.locator('body')).toHaveAttribute('data-screen', 'skills');
+      await gesture(page);
+      const row = await pick(page, 3);
+      await expect(row.locator('.rive-meter')).toBeHidden();
+      await expect(row.locator('.crew-m > b.t')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      expect(hits).toEqual([]);
+    });
+  });
+
+  test('no sideways scroll with the meter live', async ({ page }) => {
+    await liveSkills(page);
+    for (const i of [3, 8]) {
+      await pick(page, i);
+      expect(await noSideways(page), `row ${i}`).toBe(true);
+    }
+  });
+});
+
+test.describe('Rive page cuts (PW-1)', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test.beforeEach(({ page }) => page.addInitScript(() => {
+    localStorage.setItem('jn-resume-v1', JSON.stringify({ v: 2, settings: { sound: false, soundChosen: true, music: 0.5, reduceMotion: null }, active: null, slots: [] }));
+    window.__riveLog = [];
+  }));
+  const copiedArt = (page, selector) => page.evaluate((sel) => new Promise((resolve) => {
+    const look = () => {
+      const c = document.querySelector(sel);
+      if (!c) return false;
+      const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      resolve({ w: c.width, painted: px.some((v, i) => i % 4 === 3 && v > 0) });
+      return true;
+    };
+    new MutationObserver((_, mo) => look() && mo.disconnect()).observe(document.body, { childList: true, subtree: true });
+  }), selector);
+
+  for (const [name, hash, host] of [['rays', '#/contact', '.pg-rays-win'], ['fuse', '#/missions', '.ne-fuse .ne-rive'], ['meter', '#/skills', '.rive-meter']]) {
+    test(`the ${name} art has a drawn frame the moment it replaces the CSS art`, async ({ page }) => {
+      await page.addInitScript((sel) => {
+        window.__atOn = null;
+        new MutationObserver(() => {
+          const h = document.querySelector(`${sel}[data-rive="on"]`);
+          if (!h || window.__atOn !== null) return;
+          const c = h.querySelector('canvas');
+          window.__atOn = c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0);
+        }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-rive'] });
+      }, host);
+      await page.goto(`/${hash}`);
+      await expect(page.locator(`#page ${host}`)).toBeAttached();
+      await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+      await page.keyboard.press('Shift');
+      await expect(page.locator(`#page ${host}`)).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+      expect(await page.evaluate(() => window.__atOn), `the ${name} canvas has pixels when the CSS art steps aside`).toBe(true);
+    });
+  }
+
+  test('the rays on CONTACT keep their art in the copy a page cut tears apart', async ({ page }) => {
+    await page.goto('/#/contact');
+    await page.keyboard.press('Shift');
+    await expect(page.locator('#page .pg-rays-win')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    const art = copiedArt(page, '.rip-page .pg-rays-win canvas');
+    await page.evaluate(() => (location.hash = '#/stats'));
+    const copy = await art;
+    expect(copy.w).toBeGreaterThan(0);
+    expect(copy.painted, 'the copied rays canvas has pixels').toBe(true);
+  });
+
+  test('the fuse on a chapter page keeps its art in the copy a page cut tears apart', async ({ page }) => {
+    await page.goto('/#/missions');
+    await expect(page.locator('#page .next-ep')).toBeVisible();
+    await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+    await page.keyboard.press('Shift');
+    await expect(page.locator('#page .ne-fuse .ne-rive')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    const art = copiedArt(page, '.rip-page .ne-rive canvas');
+    await page.evaluate(() => (location.hash = '#/stats'));
+    const copy = await art;
+    expect(copy.w).toBeGreaterThan(0);
+    expect(copy.painted, 'the copied fuse canvas has pixels').toBe(true);
+  });
+
+  test('a page cut copies pixels only from live Rive canvases, never the backdrop\'s hidden layers', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__copied = [];
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (src, ...a) {
+        if (src instanceof HTMLCanvasElement && !this.canvas.isConnected && this.canvas.closest('#backdrop, .rip-screen, .hud-tl, .hud-tr')) window.__copied.push({ rive: !!src.closest('[data-rive="on"]') });
+        return draw.call(this, src, ...a);
+      };
+    });
+    await page.goto('/');
+    await expect(page.locator('#pressStart')).toBeVisible();
+    await page.evaluate(() => (location.hash = '#/contact'));
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'contact');
+    await page.keyboard.press('Shift');
+    await expect(page.locator('#page .pg-rays-win')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    await page.evaluate(() => (location.hash = '#/stats'));
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
+    const copied = await page.evaluate(() => window.__copied);
+    expect(copied.filter((c) => c.rive).length, 'the rays are copied').toBeGreaterThan(0);
+    expect(copied.filter((c) => !c.rive)).toEqual([]);
+  });
+
+  test('a transformed host still gets a drawing surface from its untransformed box when the page wakes', async ({ page }) => {
+    await page.goto('/#/missions');
+    await expect(page.locator('#page .next-ep')).toBeVisible();
+    await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+    await page.keyboard.press('Shift');
+    await expect(page.locator('#page .ne-fuse .ne-rive')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    await page.locator('#page .ne-fuse').evaluate((e) => { e.style.rotate = '30deg'; document.dispatchEvent(new Event('visibilitychange')); });
+    const off = () => page.locator('#page .ne-rive canvas').evaluate((c) => {
+      const s = getComputedStyle(c);
+      return [c.width - Math.trunc(parseFloat(s.width) * devicePixelRatio), c.height - Math.trunc(parseFloat(s.height) * devicePixelRatio)];
+    });
+    expect(await off()).toEqual([0, 0]);
+  });
+
+  test('a fuse that is paused off screen keeps its art when the window is resized', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/missions');
+    await expect(page.locator('#page .next-ep')).toBeVisible();
+    await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+    await page.keyboard.press('Shift');
+    await expect(page.locator('#page .ne-fuse .ne-rive')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, 0));
+    await expect(page.locator('#page .ne-rive')).not.toBeInViewport();
+    await page.setViewportSize({ width: 1000, height: 900 });
+    const fit = () => page.locator('#page .ne-rive canvas').evaluate((c) => c.width - Math.trunc(parseFloat(getComputedStyle(c).width) * devicePixelRatio));
+    await expect.poll(fit).toBe(0);
+    await expect.poll(() => page.locator('#page .ne-rive canvas').evaluate((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0))).toBe(true);
+  });
+
+  test('a narrower window (a phone turned upright) makes the fuse redraw at its new size', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/missions');
+    await expect(page.locator('#page .next-ep')).toBeVisible();
+    await page.locator('#screen-page').evaluate((s) => s.scrollTo(0, s.scrollHeight));
+    await page.keyboard.press('Shift');
+    await expect(page.locator('#page .ne-fuse .ne-rive')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    await page.setViewportSize({ width: 360, height: 800 });
+    const fit = () => page.locator('#page .ne-rive canvas').evaluate((c) => c.width - Math.trunc(c.getBoundingClientRect().width * devicePixelRatio));
+    await expect.poll(fit).toBe(0);
+  });
+
+  test('leaving SKILLS after the window shrank under a live meter still cuts to the next page', async ({ page }) => {
+    const errors = errorsOf(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/skills');
+    await expect(page.locator('.crew-row.on')).toHaveCount(1);
+    await page.keyboard.press('Shift');
+    await expect(page.locator('.rive-meter')).toHaveAttribute('data-rive', 'on', { timeout: 20000 });
+    await expect(page.locator('.rive-meter canvas')).toBeVisible();
+    await page.setViewportSize({ width: 900, height: 900 });
+    await expect.poll(() => page.locator('.rive-meter canvas').evaluate((c) => c.width)).toBe(0);
+    await page.evaluate(() => (location.hash = '#/stats'));
+    await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
+    expect(errors).toEqual([]);
+  });
 });

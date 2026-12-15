@@ -12,6 +12,7 @@
     "site": "vite build && node tools/publish-site.mjs"
   },
   "dependencies": {
+    "@rive-app/canvas-lite": "2.59.0",
     "animejs": "^4.5.0",
     "gsap": "3.12.5"
   },
