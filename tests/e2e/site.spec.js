@@ -49,6 +49,7 @@ test('the site works from a folder address too, like the /Personal-Website/ link
   await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible();
   await page.goto('/Personal-Website/#/side-quests');
   await expect(page.locator('.stop-card').first()).toBeVisible();
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   expect(errors.filter((e) => !/open-meteo|ERR_TUNNEL|Failed to load resource/.test(e))).toEqual([]);
 });
 
@@ -74,6 +75,48 @@ test('a file that stays missing reloads only once, never in a loop', async ({ pa
   await page.goto('/');
   await page.waitForTimeout(4000);
   expect(tries).toBe(2);
+});
+
+const withLiveSecurityRules = async (page) => {
+  const csp = JSON.parse(readFileSync('vercel.json', 'utf8'))
+    .headers.flatMap((h) => h.headers)
+    .find((h) => h.key === 'Content-Security-Policy').value;
+  const blocked = [];
+  page.on('console', (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
+  await page.route((url) => url.pathname === '/' || url.pathname.endsWith('.html'), async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue();
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': csp } });
+  });
+  return blocked;
+};
+
+test("with the live site's security rules (vercel.json), nothing on the title is blocked", async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible();
+  expect(blocked).toEqual([]);
+});
+
+test("with the live site's security rules, a missing main file still reloads the page once", async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
+  let tries = 0;
+  await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (tries++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible({ timeout: 15000 });
+  expect(tries).toBe(2);
+  expect(blocked).toEqual([]);
+});
+
+test("with the live site's security rules, a file that stays missing reloads only once, never in a loop", async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
+  let tries = 0;
+  await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (tries++, route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await expect.poll(() => tries).toBe(2);
+  await page.waitForLoadState('load');
+  expect(tries).toBe(2);
+  expect(blocked).toEqual([]);
 });
 
 test('old #/talk links land on the board', async ({ page }) => {
