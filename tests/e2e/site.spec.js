@@ -2258,11 +2258,12 @@ test.describe('Rive (PW-1)', () => {
     });
 
     test('after a gesture the star goes live and the wasm comes from our own origin', async ({ page }) => {
+      const wasm = [];
+      page.on('response', (r) => { if (r.url().endsWith('.wasm')) wasm.push(r.url()); });
       await openBoard(page);
-      const wasm = page.waitForResponse((r) => r.url().endsWith('.wasm'));
       await gesture(page);
-      expect(new URL((await wasm).url()).origin).toBe(new URL(page.url()).origin);
       await expect(star(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
+      expect(wasm.map((u) => new URL(u).origin)).toEqual([new URL(page.url()).origin]);
     });
 
     test('picking another chapter pops the star and moves it there', async ({ page }) => {
