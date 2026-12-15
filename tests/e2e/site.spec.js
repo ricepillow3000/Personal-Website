@@ -50,6 +50,7 @@ test('the site works from a folder address too, like the /Personal-Website/ link
   await page.goto('/Personal-Website/#/side-quests');
   await expect(page.locator('.stop-card').first()).toBeVisible();
   expect(errors.filter((e) => !/open-meteo|ERR_TUNNEL|Failed to load resource/.test(e))).toEqual([]);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('a page left open across an update still starts: a missing main file reloads the page once', async ({ page }) => {
@@ -68,12 +69,102 @@ test('a page left open across an update still opens chapters: a missing chapter 
   expect(failed).toBe(2);
 });
 
-test('a file that stays missing reloads only once, never in a loop', async ({ page }) => {
+const withLiveSecurityRules = async (page, editHtml) => {
+  const csp = JSON.parse(readFileSync('vercel.json', 'utf8'))
+    .headers.flatMap((h) => h.headers)
+    .find((h) => h.key === 'Content-Security-Policy').value;
+  const blocked = [];
+  page.on('console', (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
+  await page.route((url) => url.pathname === '/' || url.pathname.endsWith('.html'), async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue();
+    const response = await route.fetch();
+    const headers = { ...response.headers(), 'content-security-policy': csp };
+    if (!editHtml) return route.fulfill({ response, headers });
+    delete headers['content-length'];
+    await route.fulfill({ response, headers, body: editHtml(await response.text()) });
+  });
+  return blocked;
+};
+
+test("with the live site's security rules (vercel.json), nothing on the title is blocked", async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible();
+  expect(blocked).toEqual([]);
+});
+
+test("with the live site's security rules, a missing main file still reloads the page once", async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
+  let tries = 0;
+  await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (tries++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible({ timeout: 15000 });
+  expect(tries).toBe(2);
+  expect(blocked).toEqual([]);
+});
+
+test("with the live site's security rules, a file that stays missing reloads only once, never in a loop", async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
   let tries = 0;
   await page.route(/\/assets\/main-[^/]+\.js$/, (route) => (tries++, route.fulfill({ status: 404, body: 'gone' })));
   await page.goto('/');
-  await page.waitForTimeout(4000);
+  await expect.poll(() => tries).toBe(2);
+  await page.waitForLoadState('load');
   expect(tries).toBe(2);
+  expect(blocked).toEqual([]);
+});
+
+test('after its one reload, a chapter that still will not load shows the honest message instead of crashing', async ({ page }) => {
+  const blocked = await withLiveSecurityRules(page);
+  const errors = errorsOf(page);
+  let sideQuests = 0;
+  await page.route(/\/assets\/side-quests-[^/]+\.js$/, (route) => (sideQuests++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.route(/\/assets\/missions-[^/]+\.js$/, (route) => route.abort());
+  await page.goto('/#/side-quests');
+  await expect(page.locator('.stop-card').first()).toBeVisible({ timeout: 15000 });
+  expect(sideQuests).toBe(2);
+  await page.evaluate(() => { location.hash = '#/missions'; });
+  await expect(page.getByText('That page did not load')).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(blocked).toEqual([]);
+});
+
+test('a tab left open across two updates gets one reload for each new version', async ({ page }) => {
+  let documents = 0;
+  const blocked = await withLiveSecurityRules(page, (html) => {
+    documents++;
+    return html.replace(/(<script type="module"[^>]*src="[^"]*\.js)"/, `$1?b=${documents === 1 ? 1 : 2}"`);
+  });
+  const asked = { 1: 0, 2: 0 };
+  await page.route(/\/assets\/main-[^/]+\.js\?b=\d$/, (route) => {
+    const version = route.request().url().slice(-1);
+    return asked[version]++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible({ timeout: 15000 });
+  expect(asked).toEqual({ 1: 1, 2: 2 });
+  expect(documents).toBe(3);
+  expect(blocked).toEqual([]);
+});
+
+test("the live site caches the reload guard for a while, so return visits don't wait on it", async () => {
+  const rules = JSON.parse(readFileSync('vercel.json', 'utf8')).headers.filter((h) => new RegExp(`^${h.source.replace('(.*)', '.*')}$`).test('/assets/reload-guard.js'));
+  const cacheRules = rules.flatMap((h) => h.headers).filter((h) => h.key === 'Cache-Control');
+  const seconds = Math.max(0, ...cacheRules.map((h) => Number(/max-age=(\d+)/.exec(h.value)?.[1] ?? 0)));
+  expect(seconds).toBeGreaterThanOrEqual(60);
+});
+
+test('a page left open across an update still gets its film and music files: a missing one reloads the page once', async ({ page }) => {
+  let documents = 0;
+  const blocked = await withLiveSecurityRules(page, (html) => (documents++, html));
+  let subway = 0;
+  await page.route(/\/assets\/subway-[^/]+\.js$/, (route) => (subway++ ? route.continue() : route.fulfill({ status: 404, body: 'gone' })));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'JOHN' })).toBeVisible({ timeout: 15000 });
+  await page.keyboard.press('Shift');
+  await expect.poll(() => documents).toBe(2);
+  await expect.poll(() => subway).toBe(2);
+  expect(blocked).toEqual([]);
 });
 
 test('old #/talk links land on the board', async ({ page }) => {
@@ -505,7 +596,7 @@ test('progress is saved: returning visitors CONTINUE their file from SAVE DATA',
   await expect(page.locator('body')).toHaveAttribute('data-screen', 'stats');
   await page.goto('/#/');
   await page.reload();
-  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE');
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE keep playing');
   await expect(page.locator('#saveLine')).toHaveCount(0); // (the old save line under the button is gone)
   await page.locator('#pressStart').click();
   const file1 = page.locator('#saves .sv-slot[data-i="0"]');
@@ -1350,7 +1441,7 @@ test('a returning visitor who taps CONTINUE right away still gets the train (it 
   const page = await ctx.newPage();
   await page.addInitScript(() => localStorage.setItem('jn-resume-v1', JSON.stringify({ visited: ['stats', 'missions'], achievements: ['first-words'], settings: { sound: false, music: 0.5, reduceMotion: null } })));
   await page.goto('/');
-  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE');
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('CONTINUE keep playing');
   await page.evaluate(() => { window.__tunnel = false; new MutationObserver(() => { if (document.querySelector('.fall.tunnel')) window.__tunnel = true; }).observe(document.body, { childList: true }); });
   await page.locator('#pressStart').tap(); // before the phone has loaded the scene on its own (2.5s)
   await page.locator('#saves .sv-slot[data-i="0"]').tap(); // their file is already picked: one tap plays it
@@ -1768,7 +1859,7 @@ test('SAVE DATA really saves: five new games fill five files (each its own progr
   expect(d.slots.every((x) => x === null)).toBe(true);
   expect(d.settings).toBeTruthy(); // the settings stay
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pressStart')).toHaveAccessibleName('PRESS START'); // nothing saved any more
+  await expect(page.locator('#pressStart')).toHaveAccessibleName('PRESS START play my resume');
   expect(errors).toEqual([]);
 });
 
@@ -2027,7 +2118,8 @@ test('easy for anyone ("assume every recruiter is drunk"): one button on the tit
   const phone = testInfo.project.name === 'phone';
   await page.goto('/');
   const start = page.locator('#pressStart');
-  await expect(start).toHaveAccessibleName('PRESS START');
+  await expect(start).toHaveAccessibleName('PRESS START play my resume');
+  await expect(start).not.toHaveAttribute('aria-label');
   expect(await start.evaluate((b) => getComputedStyle(b, '::after').content)).toBe('"play my resume"');
   // the title has ONE button (Nov 28: "3 buttons seems so absurd")
   await expect(page.locator('#screen-title .title-block').locator('a:visible, button:visible')).toHaveCount(1);
