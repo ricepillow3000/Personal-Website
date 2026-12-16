@@ -1,4 +1,4 @@
-import{b as f,m,g as s,e as a,a as d}from"./main-4Qofr6hD.js";import{b as k,E as u,w as p,h as b}from"./common-D1bM5WW3.js";function C(){const t=d.links;return{title:"CONTACT",html:`${p("CALLING")}${k}${b("CONTACT")}
+import{b as f,m,g as s,e as a,a as d}from"./main-D_YFhCE8.js";import{b as k,E as u,w as p,h as b}from"./common-BzxtrBcs.js";function C(){const t=d.links;return{title:"CONTACT",html:`${p("CALLING")}${k}${b("CONTACT")}
       <div class="card-stage"><div class="pg-rays-win" aria-hidden="true"><div class="pg-rays"></div></div><div class="ccard" id="ccard">
         <div class="ccard-face ccard-front" aria-hidden="true"><div class="ccard-emblem"></div></div>
         <div class="ccard-face ccard-back">

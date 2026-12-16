@@ -157,6 +157,7 @@ export const resume = {
       title: 'AI Solutions Engineer',
       place: 'SwayForm',
       dates: 'Nov 2026 - Present',
+      about: 'Robotics and AI platform teaching grades 6-12 Python, AI models, and humanoid robots, online and on real hardware',
       did: [
         'Blocked 3 ways students could cheat quizzes by moving grading and timing to the server.',
         'Built a GitHub guard that scans every push for 11 kinds of leaked keys and risky packages, using 0 AI tokens.',
@@ -165,8 +166,8 @@ export const resume = {
       ],
       resume: [
         'Blocked 3 ways students could cheat quizzes (faked scores, skipped 15-minute retry waits, early lab unlocks) by moving grading and timing to the server, confirmed by 2 independent review rounds',
-        'Built a GitHub guard for a robotics learning portal that scans every push on every branch for 11 kinds of leaked keys and risky packages, using 0 AI tokens',
-        'Closed 7 ways a workflow could hand the team’s keys to outside code after a reviewer found them, each now caught by its own planted test',
+        'Built a GitHub guard that scans every push to a robotics learning portal for 11 kinds of leaked keys',
+        'Closed 7 ways a workflow could hand the team’s keys to outside code, each now caught by its own test',
         'Set the guard to keep an automatic package fix only after all 700+ tests pass, and to report Actions use nightly, at 466 of the team’s 1,600-minute monthly budget',
         'Join the founder on sales calls to learn what customers need from the software'
       ],
