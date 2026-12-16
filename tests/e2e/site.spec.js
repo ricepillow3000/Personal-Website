@@ -474,7 +474,7 @@ test('the PDF resume names my SwayForm job, never The Sparrow, and says 8 kinds 
   expect(text).toContain(squash('11 kinds of leaked keys'));
   expect(text).toContain(squash('using 0 AI tokens'));
   expect(text).toContain(squash('Excel Add-in (Arcas)'));
-  expect(text).toContain(squash('8 kinds of mistakes'));
+  expect(text).toContain(squash('8 kinds of spreadsheet mistakes'));
   expect(text).toContain('github.com/ricepillow3000');
   expect(text).not.toMatch(/Sparrow|1 skipped|171 bugs/i);
 });
@@ -529,6 +529,25 @@ test('the PDF resume leads with education and projects, and says I join sales ca
   await expect(page.locator('#paper')).toContainText('Join the founder on sales calls to learn what customers need from the software');
 });
 
+test('my resume shows Arcas as finished with my XYZ bullets, and no bullet ends in a period', async ({ page }) => {
+  const bullets = [
+    'Shipped a free, open-source Excel add-in for Windows and Excel on the web, with 199 releases, which flags 8 kinds of spreadsheet mistakes, each with a non-technical reason, and fixes you can undo',
+    'Caught 199 of 201 planted errors (99%) with 0 serious false alarms in 6,954 clean rows across 42 unseen sheets, and every release now passes 2,000+ automated tests and mutation testing',
+    'Cut serious false alarms by 86% (5,022 to 710) across 30 public tables by teaching it that R’s “NA” codes and scattered blanks mean missing values, without losing a catch'
+  ];
+  const flat = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
+  expect(flat).toContain(squash('October 2026 - December 2026'));
+  for (const b of bullets) expect(flat).toContain(squash(b));
+  for (const old of ['1,700+', '186 releases', '9,678', 'October 2026 - Present']) expect(flat).not.toContain(squash(old));
+  await page.goto('/#/quick');
+  const paper = page.locator('#paper');
+  await expect(paper).toContainText('Oct 2026 - Dec 2026');
+  for (const b of bullets) await expect(paper).toContainText(b);
+  const items = await paper.locator('li').allInnerTexts();
+  expect(items.filter((t) => t.trim().endsWith('.'))).toEqual([]);
+  for (const t of items) expect(flat).not.toContain(squash(t) + '.');
+});
+
 test('every Quick View bullet and skill is word for word in the PDF resume', async ({ page }) => {
   const pdf = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   await page.goto('/#/quick');
@@ -552,7 +571,7 @@ test('my newest job is SwayForm (AI Solutions Engineer) on the side quests page 
   await expect(paper).toContainText('only after all 700+ tests pass');
   await expect(paper).toContainText('11 kinds of leaked keys');
   await expect(paper).toContainText('using 0 AI tokens');
-  await expect(paper).toContainText('8 kinds of mistakes');
+  await expect(paper).toContainText('8 kinds of spreadsheet mistakes');
   await expect(paper).not.toContainText(/Sparrow|Food server/i);
 });
 

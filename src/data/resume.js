@@ -87,7 +87,7 @@ export const resume = {
       target: 'ARCAS',
       grade: 'S',
       status: 'LIVE',
-      dates: 'Oct 2026 - Present',
+      dates: 'Oct 2026 - Dec 2026',
       stack: ['Python', 'Flask', 'JavaScript', 'CI/CD'],
       brief: 'Finds the broken cells in your spreadsheet and explains them in plain English.',
       // the work story: from the repo (README, CLAUDE.md, docs/SYSTEMS-MAP.md)
@@ -98,14 +98,14 @@ export const resume = {
         ['LESSON', 'Test on data you have never seen. Blind tests on unseen tables found bugs my own tests missed.']
       ],
       objectives: [
-        'Shipped a Windows Excel add-in (186 releases) that finds 8 kinds of mistakes and explains each flagged cell in plain words with a suggested fix, using a Python Flask REST API and a JavaScript (Office.js) task pane.',
-        'Wrote 1,700+ automated tests, plus mutation testing that plants 1,367 bugs across 480 guards to prove the tests catch each one.'
+        'Shipped a free, open-source Excel add-in for Windows and Excel on the web, with 199 releases, which flags 8 kinds of spreadsheet mistakes, each with a non-technical reason, and fixes you can undo',
+        'Every release now passes 2,000+ automated tests plus mutation testing, which plants bugs on purpose to prove the tests catch them'
       ],
-      loot: ['199 of 201 planted errors caught', 'Serious false alarms 5,022 → 710 (−86%)', '1,700+ automated tests', '42 unseen test sheets'],
+      loot: ['199 of 201 planted errors caught', 'Serious false alarms 5,022 → 710 (−86%)', '2,000+ automated tests', '42 unseen test sheets'],
       resume: [
-        'Shipped a Windows Excel add-in (186 releases) that finds 8 kinds of mistakes and explains each flagged cell in plain words with a suggested fix, using a Python Flask REST API and Office.js',
-        'Detected 199 of 201 planted errors across 42 unseen test sheets. Wrote 1,700+ automated tests, plus mutation testing that plants 1,367 bugs across 480 guards to prove the tests catch each one',
-        'Reduced serious false alarms from 5,022 to 710 across 30 public tables by treating R’s “NA” codes and scattered blanks as missing values, without losing a planted error it caught before'
+        'Shipped a free, open-source Excel add-in for Windows and Excel on the web, with 199 releases, which flags 8 kinds of spreadsheet mistakes, each with a non-technical reason, and fixes you can undo',
+        'Caught 199 of 201 planted errors (99%) with 0 serious false alarms in 6,954 clean rows across 42 unseen sheets, and every release now passes 2,000+ automated tests and mutation testing',
+        'Cut serious false alarms by 86% (5,022 to 710) across 30 public tables by teaching it that R’s “NA” codes and scattered blanks mean missing values, without losing a catch'
       ],
       bestStat: '199 / 201',
       live: 'https://ricepillow3000.github.io/Arcas/',
