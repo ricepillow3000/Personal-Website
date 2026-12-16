@@ -472,7 +472,6 @@ test('the PDF resume names my SwayForm job, never The Sparrow, and says 8 kinds 
   expect(text).toContain(squash('AI Solutions Engineer'));
   expect(text).toContain(squash('only after all 700+ tests pass'));
   expect(text).toContain(squash('11 kinds of leaked keys'));
-  expect(text).toContain(squash('using 0 AI tokens'));
   expect(text).toContain(squash('Excel Add-in (Arcas)'));
   expect(text).toContain(squash('8 kinds of spreadsheet mistakes'));
   expect(text).toContain('github.com/ricepillow3000');
@@ -548,6 +547,21 @@ test('my resume shows Arcas as finished with my XYZ bullets, and no bullet ends 
   for (const t of items) expect(flat).not.toContain(squash(t) + '.');
 });
 
+test('my resume says what SwayForm is, and its 2 long bullets now fit on one line', async ({ page }) => {
+  const about = 'Robotics and AI platform teaching grades 6-12 Python, AI models, and humanoid robots, online and on real hardware';
+  const short = [
+    'Built a GitHub guard that scans every push to a robotics learning portal for 11 kinds of leaked keys',
+    'Closed 7 ways a workflow could hand the team’s keys to outside code, each now caught by its own test'
+  ];
+  const flat = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
+  for (const t of [about, ...short]) expect(flat).toContain(squash(t));
+  for (const old of ['on every branch for 11 kinds', 'after a reviewer found them']) expect(flat).not.toContain(squash(old));
+  await page.goto('/#/quick');
+  const paper = page.locator('#paper');
+  await expect(paper).toContainText(about);
+  for (const t of short) await expect(paper.locator('li', { hasText: t })).toHaveCount(1);
+});
+
 test('every Quick View bullet and skill is word for word in the PDF resume', async ({ page }) => {
   const pdf = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   await page.goto('/#/quick');
@@ -563,14 +577,13 @@ test('my newest job is SwayForm (AI Solutions Engineer) on the side quests page 
   await expect(stops.nth(1)).toContainText('AI Solutions Engineer');
   await expect(stops.nth(1)).toContainText('SwayForm');
   await expect(stops.nth(1)).toContainText('kinds of leaked keys caught on every push');
-  await expect(stops.nth(1)).toContainText('Built a GitHub guard for a robotics learning portal');
+  await expect(stops.nth(1)).toContainText('Built a GitHub guard for a robotics learning portal that uses 0 AI tokens');
   await expect(page.locator('#page')).not.toContainText(/Sparrow|Food server/i);
   await page.goto('/#/quick');
   const paper = page.locator('#paper');
   await expect(paper).toContainText('SwayForm | AI Solutions Engineer');
   await expect(paper).toContainText('only after all 700+ tests pass');
   await expect(paper).toContainText('11 kinds of leaked keys');
-  await expect(paper).toContainText('using 0 AI tokens');
   await expect(paper).toContainText('8 kinds of spreadsheet mistakes');
   await expect(paper).not.toContainText(/Sparrow|Food server/i);
 });
