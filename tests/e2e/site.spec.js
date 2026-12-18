@@ -2548,8 +2548,13 @@ test.describe('Rive rays (PW-1)', () => {
   });
 
   test('opening CONTACT by link and then arriving never kicks the rays late, a land sent before the art loads is dropped', async ({ page }) => {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route('**/rays.riv', async (route) => { await held; await route.continue(); });
+    await page.addInitScript(() => { window.__riveSent = []; });
     await page.goto('/#/contact');
-    await settled(page);
+    await expect.poll(() => page.evaluate(() => window.__riveSent.some((e) => e.src.endsWith('rays.riv') && e.input === 'land'))).toBe(true);
+    release();
     await gesture(page);
     await expect(win(page)).toHaveAttribute('data-rive', 'on', riveRuntimeStarts);
     expect(await page.evaluate(() => window.__riveLog.filter((e) => e.input === 'land'))).toEqual([]);
