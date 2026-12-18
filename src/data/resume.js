@@ -98,14 +98,15 @@ export const resume = {
         ['LESSON', 'Test on data you have never seen. Blind tests on unseen tables found bugs my own tests missed.']
       ],
       objectives: [
-        'Shipped a free, open-source Excel add-in for Windows and Excel on the web, with 199 releases, which flags 8 kinds of spreadsheet mistakes, each with a non-technical reason, and fixes you can undo',
-        'Every release now passes 2,000+ automated tests plus mutation testing, which plants bugs on purpose to prove the tests catch them'
+        'Built a free Excel add-in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one-click fix you can undo',
+        'Every release passes 3,600+ tests plus 2,000+ checks that plant bugs on purpose to prove the tests catch them'
       ],
-      loot: ['199 of 201 planted errors caught', 'Serious false alarms 5,022 → 710 (−86%)', '2,000+ automated tests', '42 unseen test sheets'],
+      loot: ['199 of 201 planted errors caught', 'Serious false flags 5,022 → 710 (−86%)', '3,600+ tests', '42 unseen test sheets'],
       resume: [
-        'Shipped a free, open-source Excel add-in for Windows and Excel on the web, with 199 releases, which flags 8 kinds of spreadsheet mistakes, each with a non-technical reason, and fixes you can undo',
-        'Caught 199 of 201 planted errors (99%) with 0 serious false alarms in 6,954 clean rows across 42 unseen sheets, and every release now passes 2,000+ automated tests and mutation testing',
-        'Cut serious false alarms by 86% (5,022 to 710) across 30 public tables by teaching it that R’s “NA” codes and scattered blanks mean missing values, without losing a catch'
+        'Built a free Excel add-in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one-click fix you can undo',
+        'Caught 199 of 201 planted mistakes (99%) across 42 sheets it had never seen, with 0 serious false flags in 6,954 clean rows, by testing every change on sheets I kept aside',
+        'Cut serious false flags by 86% (5,022 to 710) on 30 real public spreadsheets without missing a planted mistake, by fixing what blind tests showed was really wrong',
+        'Led AI agents to build 3,600+ tests that caught bugs before release, like correct cells getting highlighted'
       ],
       bestStat: '199 / 201',
       live: 'https://ricepillow3000.github.io/Arcas/',
