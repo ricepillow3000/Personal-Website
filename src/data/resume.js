@@ -67,15 +67,15 @@ export const resume = {
       objectives: [
         'Launched a public web app that estimates how much a portfolio of stocks, ETFs, FX or futures could lose in a bad year.',
         'Runs 10,000 simulated years on live data from Yahoo Finance.',
-        'Created 350+ test cases and a live-data audit that rechecks the risk engine.',
+        'Created 350+ test cases and a live data audit that rechecks the risk engine.',
         'Directed AI coding agents in a three-role workflow (orchestrator, researcher, builder) to write the Python, every change gated by lint, a security scan and three test suites.'
       ],
       loot: ['0 of 832 checks failed', '8,000+ lines of Python', '7 GitHub Actions workflows', '5 checks on every change'],
       // word for word from the PDF resume (Quick View shows these)
       resume: [
         'Launched a public web app that estimates how much a portfolio of stocks, ETFs, FX, or futures could lose in a bad year, using 10,000 simulated years of live data from Yahoo Finance',
-        'Created 350+ test cases and a live-data audit that rechecks risk engine results. In the November 2026 run, 0 of 832 checks failed (831 passed, 1 known warning)',
-        'Directed AI coding agents in a 3-role workflow (orchestrator, researcher, builder) to write 8,000+ lines of Python, validated by 5 checks: lint, security scan, and 3 test suites, across 7 GitHub Actions workflows'
+        'Created 350+ test cases and a live data audit that rechecks risk engine results. In the November 2026 run, 0 of 832 checks failed (831 passed, 1 known warning)',
+        'Directed AI coding agents in a 3 role workflow (orchestrator, researcher, builder) to write 8,000+ lines of Python, validated by 5 checks: lint, security scan, and 3 test suites, across 7 GitHub Actions workflows'
       ],
       live: 'https://summer-2026-quant-project-risk-engine-blueprint-production.up.railway.app/',
       repo: 'https://github.com/ricepillow3000/Meliona'
@@ -83,7 +83,7 @@ export const resume = {
     {
       id: 'arcas',
       name: 'Excel Add-in',
-      resumeTitle: 'Excel Add-in (Arcas)',
+      resumeTitle: 'Excel Add In (Arcas)',
       target: 'ARCAS',
       grade: 'S',
       status: 'LIVE',
@@ -98,12 +98,12 @@ export const resume = {
         ['LESSON', 'Test on data you have never seen. Blind tests on unseen tables found bugs my own tests missed.']
       ],
       objectives: [
-        'Built a free Excel add-in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one-click fix you can undo',
+        'Built a free Excel add in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one click fix you can undo',
         'Every release passes 3,600+ tests plus 2,000+ checks that plant bugs on purpose to prove the tests catch them'
       ],
       loot: ['199 of 201 planted errors caught', 'Serious false flags 5,022 → 710 (−86%)', '3,600+ tests', '42 unseen test sheets'],
       resume: [
-        'Built a free Excel add-in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one-click fix you can undo',
+        'Built a free Excel add in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one click fix you can undo',
         'Caught 199 of 201 planted mistakes (99%) across 42 sheets it had never seen, with 0 serious false flags in 6,954 clean rows, by testing every change on sheets I kept aside',
         'Cut serious false flags by 86% (5,022 to 710) on 30 real public spreadsheets without missing a planted mistake, by fixing what blind tests showed was really wrong',
         'Led AI agents to build 3,600+ tests that caught bugs before release, like correct cells getting highlighted'
@@ -144,21 +144,21 @@ export const resume = {
       dates: 'Aug 2026 - Present',
       did: [
         'Coordinated the team’s assignments across seven weekly rounds.',
-        'Won the whole team over to a commuter pivot after spotting missed parking-deck opportunities, then pitched three high-traffic locations and a contactless sampling plan with geofence advertising.'
+        'Won the whole team over to a commuter pivot after spotting missed parking-deck opportunities, then pitched three high traffic locations and a contactless sampling plan with geofence advertising.'
       ],
       resume: [
-        "Coordinated 35 assignments across 7 weekly rounds for a 5-person team, covering 6 canvas blocks from customer segments to costs, and built on teammates' earlier ideas",
-        'Won the whole team over to a commuter pivot after uncovering missed parking deck opportunities; pitched 3 high-traffic locations and a contactless sampling plan with geofence advertising'
+        "Coordinated 35 assignments across 7 weekly rounds for a 5 person team, covering 6 canvas blocks from customer segments to costs, and built on teammates' earlier ideas",
+        'Won the whole team over to a commuter pivot after uncovering missed parking deck opportunities; pitched 3 high traffic locations and a contactless sampling plan with geofence advertising'
       ],
       how: 'Ran 7 weekly rounds and found the parking-deck crowd everyone else missed.',
-      stat: ['35', 'assignments run for a 5-person team'],
-      lesson: 'Won the whole team over to a commuter pivot and pitched 3 high-traffic spots with geofence ads.'
+      stat: ['35', 'assignments run for a 5 person team'],
+      lesson: 'Won the whole team over to a commuter pivot and pitched 3 high traffic spots with geofence ads.'
     },
     {
       title: 'AI Solutions Engineer',
       place: 'SwayForm',
       dates: 'Nov 2026 - Present',
-      about: 'Robotics and AI platform teaching grades 6-12 Python, AI models, and humanoid robots, online and on real hardware',
+      about: 'Robotics and AI platform teaching grades 6 to 12 Python, AI models, and humanoid robots, online and on real hardware',
       did: [
         'Blocked 3 ways students could cheat quizzes by moving grading and timing to the server.',
         'Built a GitHub guard that scans every push for 11 kinds of leaked keys and risky packages, using 0 AI tokens.',
@@ -166,10 +166,10 @@ export const resume = {
         'Keeps an automatic package fix only after all 700+ tests pass.'
       ],
       resume: [
-        'Blocked 3 ways students could cheat quizzes (faked scores, skipped 15-minute retry waits, early lab unlocks) by moving grading and timing to the server, confirmed by 2 independent review rounds',
+        'Blocked 3 ways students could cheat quizzes (faked scores, skipped 15 minute retry waits, early lab unlocks) by moving grading and timing to the server, confirmed by 2 independent review rounds',
         'Built a GitHub guard that scans every push to a robotics learning portal for 11 kinds of leaked keys',
         'Closed 7 ways a workflow could hand the team’s keys to outside code, each now caught by its own test',
-        'Set the guard to keep an automatic package fix only after all 700+ tests pass, and to report Actions use nightly, at 466 of the team’s 1,600-minute monthly budget',
+        'Set the guard to keep an automatic package fix only after all 700+ tests pass, and to report Actions use nightly, at 466 of the team’s 1,600 minute monthly budget',
         'Join the founder on sales calls to learn what customers need from the software'
       ],
       how: 'Scans every push on every branch for leaked keys and risky packages.',

@@ -504,7 +504,7 @@ test('every job card shows how I did it, from my resume, between the number and 
 test('every job card ends on a real result from my resume, not a promise', async () => {
   const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
   const text = walk('dist').filter((f) => /\.js$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
-  expect(text).toContain('Won the whole team over to a commuter pivot and pitched 3 high-traffic spots with geofence ads.');
+  expect(text).toContain('Won the whole team over to a commuter pivot and pitched 3 high traffic spots with geofence ads.');
   expect(text).toContain('Served hundreds of guests on July 4th, the club’s busiest day, then kept training new hires after.');
   const pdf = pdfText('dist/assets/John_Nguyen_Resume.pdf').replace(/\s+/g, ' ');
   expect(pdf).toContain('Won the whole team over to a commuter pivot');
@@ -521,13 +521,18 @@ test('the downloadable resume PDF is one page and has no phone number', async ()
   expect(text.split('\f').length - 1).toBe(1);
 });
 
+test('the PDF resume has no dashes at all, not even in add in, only the ones my LinkedIn address needs', () => {
+  const text = pdfText('dist/assets/John_Nguyen_Resume.pdf').replace('linkedin.com/in/john-n-7978b72b8', '');
+  expect(text.match(/\S*[-\u2010-\u2015]\S*/g) ?? []).toEqual([]);
+});
+
 test('the PDF resume names my SwayForm job, never The Sparrow, and says 8 kinds of mistakes', async () => {
   const text = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   expect(text).toContain('SwayForm');
   expect(text).toContain(squash('AI Solutions Engineer'));
   expect(text).toContain(squash('only after all 700+ tests pass'));
   expect(text).toContain(squash('11 kinds of leaked keys'));
-  expect(text).toContain(squash('Excel Add-in (Arcas)'));
+  expect(text).toContain(squash('Excel Add In (Arcas)'));
   expect(text).toContain(squash('8 kinds of spreadsheet mistakes'));
   expect(text).toContain('github.com/ricepillow3000');
   expect(text).not.toMatch(/Sparrow|1 skipped|171 bugs/i);
@@ -574,7 +579,7 @@ test('the PDF resume leads with education and projects, and says I join sales ca
   const order = ['EDUCATION', 'PROJECTS', 'EXPERIENCE', 'SKILLS', 'LEADERSHIP'].map(at);
   expect(order.every((i) => i >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
-  expect(at('Excel Add-in (Arcas)')).toBeLessThan(at('Portfolio Risk Engine (Meliona)'));
+  expect(at('Excel Add In (Arcas)')).toBeLessThan(at('Portfolio Risk Engine (Meliona)'));
   const flat = squash(text);
   expect(flat).toContain(squash('Join the founder on sales calls to learn what customers need from the software'));
   expect(flat).toContain(squash('Continuous Integration and Deployment, CI/CD'));
@@ -585,13 +590,13 @@ test('the PDF resume leads with education and projects, and says I join sales ca
 
 test('my resume shows Arcas as finished with my XYZ bullets, and no bullet ends in a period', async ({ page }) => {
   const bullets = [
-    'Built a free Excel add-in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one-click fix you can undo',
+    'Built a free Excel add in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one click fix you can undo',
     'Caught 199 of 201 planted mistakes (99%) across 42 sheets it had never seen, with 0 serious false flags in 6,954 clean rows, by testing every change on sheets I kept aside',
     'Cut serious false flags by 86% (5,022 to 710) on 30 real public spreadsheets without missing a planted mistake, by fixing what blind tests showed was really wrong',
     'Led AI agents to build 3,600+ tests that caught bugs before release, like correct cells getting highlighted'
   ];
   const flat = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
-  expect(flat).toContain(squash('October 2026 - December 2026'));
+  expect(flat).toContain(squash('October 2026 to December 2026'));
   for (const b of bullets) expect(flat).toContain(squash(b));
   for (const old of ['1,700+', '186 releases', '9,678', 'October 2026 - Present', '2,000+ automated tests', 'serious false alarms']) expect(flat).not.toContain(squash(old));
   await page.goto('/#/quick');
@@ -604,7 +609,7 @@ test('my resume shows Arcas as finished with my XYZ bullets, and no bullet ends 
 });
 
 test('my resume says what SwayForm is, and its 2 long bullets now fit on one line', async ({ page }) => {
-  const about = 'Robotics and AI platform teaching grades 6-12 Python, AI models, and humanoid robots, online and on real hardware';
+  const about = 'Robotics and AI platform teaching grades 6 to 12 Python, AI models, and humanoid robots, online and on real hardware';
   const short = [
     'Built a GitHub guard that scans every push to a robotics learning portal for 11 kinds of leaked keys',
     'Closed 7 ways a workflow could hand the team’s keys to outside code, each now caught by its own test'
