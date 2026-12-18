@@ -278,6 +278,21 @@ test('Quick View has the real PDF, and the PDF is served', async ({ page, reques
   expect(res.headers()['content-type']).toContain('pdf');
 });
 
+test('my real photo sits on the calling card like an ID photo, beside my name and never over it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/contact');
+  const photo = page.locator('#ccard .ccard-photo img');
+  await expect(photo).toBeVisible();
+  await expect(photo).toHaveAttribute('alt', 'John Nguyen');
+  await expect.poll(() => photo.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('#ccard .ccard-photo .ccard-id')).toHaveText('ID');
+  await expect(page.locator('#ccard .ccard-id')).toHaveAttribute('aria-hidden', 'true');
+  const box = (s) => page.locator(s).boundingBox();
+  const [p, n, r] = [await box('#ccard .ccard-photo'), await box('#ccard .ccard-name'), await box('#ccard .ccard-role')];
+  for (const t of [n, r]) expect(p.x + p.width <= t.x || t.y >= p.y + p.height || p.y >= t.y + t.height).toBe(true);
+  expect(p.width).toBeGreaterThan(60);
+});
+
 test('contact leads with LinkedIn and never shows a phone number', async ({ page }) => {
   await page.goto('/#/contact');
   const primary = page.locator('.contact-btns .btn-primary');

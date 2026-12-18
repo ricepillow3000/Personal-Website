@@ -15,8 +15,9 @@ export default function contact() {
       <div class="card-stage"><div class="pg-rays-win" aria-hidden="true"><div class="pg-rays"></div></div><div class="ccard" id="ccard">
         <div class="ccard-face ccard-front" aria-hidden="true"><div class="ccard-emblem"></div></div>
         <div class="ccard-face ccard-back">
-          <span class="ccard-name">${esc(resume.name)}</span>
-          <span class="ccard-role">${esc(resume.role)}</span>
+          <figure class="ccard-photo"><span class="ccard-id" aria-hidden="true">ID</span><picture><source srcset="assets/photo/john-nguyen.avif" type="image/avif"><source srcset="assets/photo/john-nguyen.webp" type="image/webp"><img src="assets/photo/john-nguyen.jpg" alt="${esc(resume.name)}" width="480" height="600" decoding="async"></picture></figure>
+          <div class="ccard-text"><span class="ccard-name">${esc(resume.name)}</span>
+          <span class="ccard-role">${esc(resume.role)}</span></div>
         </div>
       </div></div>
       <div class="contact-btns" data-in>
