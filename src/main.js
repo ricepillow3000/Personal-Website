@@ -139,7 +139,7 @@ $('#ccEmail').dataset.tip = EMAIL;
     } catch { /* no clipboard: the mail app still opens */ }
   });
 });
-$('#quickPdf').href = resume.links.pdf;
+['#quickPdf', '#hudResume', '#ccResume'].forEach((s) => { $(s).href = resume.links.pdf; });
 renderQuickView($('#paper'));
 refreshCounter();
 installConsole();
