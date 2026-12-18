@@ -523,6 +523,8 @@ body[data-mode="board"] .hud-tl .hud-meta { display: grid; }
 }
 @media (max-width: 380px) and (pointer: coarse) { .hc-link::after { left: -2px; right: -2px; } }
 @media (max-width: 350px) { body[data-screen="title"] .hud-tl { transform: rotate(-4deg) scale(.8); } } /* iPhone SE 1st gen: the date shrinks a little to clear the row */
+@media (max-width: 350px) { .hud-tr { gap: 2px; } .hud-tr .hud-btn { padding-left: 5px; padding-right: 5px; } .hc-link { padding: 4px 9px; } }
+@media (max-width: 350px) and (pointer: coarse) { .hc-link::after { left: -2px; right: -2px; } }
 
 /* phones: the top-left HUD collides with the top-right buttons, so the status moves into the header */
 .board-status { display: none; }

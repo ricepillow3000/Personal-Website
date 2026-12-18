@@ -293,6 +293,46 @@ test('my real photo sits on the calling card like an ID photo, beside my name an
   expect(p.width).toBeGreaterThan(60);
 });
 
+test('a recruiter can download my PDF resume in one click from the title and from every screen', async ({ page }) => {
+  for (const at of ['/', '/#/board', '/#/missions']) {
+    await page.goto(at);
+    const pdf = page.locator('a[download][href$="John_Nguyen_Resume.pdf"]:visible').first();
+    await expect(pdf).toBeVisible();
+    await expect(pdf).toBeInViewport();
+    await expect(pdf).toHaveAccessibleName(/resume/i);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pdf.click()]);
+    expect(dl.suggestedFilename()).toBe('John_Nguyen_Resume.pdf');
+  }
+});
+
+test('every top bar button stays fully on screen in one row and clear of the dagger, even on the narrowest phone', async ({ page }) => {
+  for (const w of [320, 340, 350, 360, 375, 390, 768, 1100, 1440]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    for (const at of ['/#/board', '/#/missions', '/#/contact']) {
+      await page.goto(at);
+      await expect(page.locator('#hudResume')).toBeVisible();
+      const bad = await page.evaluate(() => {
+        const btns = [...document.querySelectorAll('.hud-btn, .hc-link')].filter((e) => e.offsetParent).map((e) => [e.id || e.className, e.getBoundingClientRect()]);
+        const d = document.querySelector('.ss-dagger img')?.getBoundingClientRect();
+        const top = Math.min(...btns.map(([, r]) => r.top));
+        return btns.filter(([, r]) => r.left < 0 || r.right > innerWidth || r.top > top + 8 || (d && r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top)).map(([n, r]) => `${n} ${Math.round(r.left)}..${Math.round(r.right)} y${Math.round(r.top)}..${Math.round(r.bottom)}`);
+      });
+      expect(bad, `${at} at ${w}px`).toEqual([]);
+    }
+  }
+});
+
+test('every top bar link keeps a 44px tap target on a touch phone', async ({ browser, baseURL }) => {
+  for (const w of [320, 350, 390]) {
+    const phone = await browser.newContext({ baseURL, viewport: { width: w, height: 800 }, hasTouch: true, isMobile: true });
+    const page = await phone.newPage();
+    await page.goto('/#/board');
+    const small = await page.evaluate(() => [...document.querySelectorAll('.hc-link')].map((e) => { const r = e.getBoundingClientRect(); const a = getComputedStyle(e, '::after'); return [e.id, r.width - parseFloat(a.left) - parseFloat(a.right)]; }).filter(([, t]) => t < 44).map(([n, t]) => `${n} ${t}`));
+    expect(small, `at ${w}px`).toEqual([]);
+    await phone.close();
+  }
+});
+
 test('contact leads with LinkedIn and never shows a phone number', async ({ page }) => {
   await page.goto('/#/contact');
   const primary = page.locator('.contact-btns .btn-primary');
