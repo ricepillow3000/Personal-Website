@@ -585,14 +585,15 @@ test('the PDF resume leads with education and projects, and says I join sales ca
 
 test('my resume shows Arcas as finished with my XYZ bullets, and no bullet ends in a period', async ({ page }) => {
   const bullets = [
-    'Shipped a free, open-source Excel add-in for Windows and Excel on the web, with 199 releases, which flags 8 kinds of spreadsheet mistakes, each with a non-technical reason, and fixes you can undo',
-    'Caught 199 of 201 planted errors (99%) with 0 serious false alarms in 6,954 clean rows across 42 unseen sheets, and every release now passes 2,000+ automated tests and mutation testing',
-    'Cut serious false alarms by 86% (5,022 to 710) across 30 public tables by teaching it that R’s “NA” codes and scattered blanks mean missing values, without losing a catch'
+    'Built a free Excel add-in that checks for 8 kinds of spreadsheet mistakes, like swapped digits and duplicate invoices, and offers a one-click fix you can undo',
+    'Caught 199 of 201 planted mistakes (99%) across 42 sheets it had never seen, with 0 serious false flags in 6,954 clean rows, by testing every change on sheets I kept aside',
+    'Cut serious false flags by 86% (5,022 to 710) on 30 real public spreadsheets without missing a planted mistake, by fixing what blind tests showed was really wrong',
+    'Led AI agents to build 3,600+ tests that caught bugs before release, like correct cells getting highlighted'
   ];
   const flat = squash(pdfText('dist/assets/John_Nguyen_Resume.pdf'));
   expect(flat).toContain(squash('October 2026 - December 2026'));
   for (const b of bullets) expect(flat).toContain(squash(b));
-  for (const old of ['1,700+', '186 releases', '9,678', 'October 2026 - Present']) expect(flat).not.toContain(squash(old));
+  for (const old of ['1,700+', '186 releases', '9,678', 'October 2026 - Present', '2,000+ automated tests', 'serious false alarms']) expect(flat).not.toContain(squash(old));
   await page.goto('/#/quick');
   const paper = page.locator('#paper');
   await expect(paper).toContainText('Oct 2026 - Dec 2026');
