@@ -291,6 +291,18 @@ test('an achievement waits until the open case file is closed, then shows', asyn
   await expect(page.locator('#toasts .toast')).toContainText('Case File');
 });
 
+test('the case file\'s close button stays in reach after scrolling to the bottom of the file', async ({ page }) => {
+  await page.goto('/#/missions');
+  await page.locator('.poster[data-mission="arcas"]').click();
+  await expect(page.locator('#modalPanel .dossier')).toBeVisible();
+  await page.locator('#modalPanel').evaluate((p) => { p.scrollTop = p.scrollHeight; });
+  const [x, panel] = await page.evaluate(() => [document.querySelector('#modalPanel .modal-x').getBoundingClientRect().toJSON(), document.querySelector('#modalPanel').getBoundingClientRect().toJSON()]);
+  expect(x.top, 'the ✕ is still inside the file window').toBeGreaterThanOrEqual(panel.top);
+  expect(x.bottom).toBeLessThanOrEqual(panel.bottom);
+  await page.locator('#modalPanel .modal-x').click();
+  await expect(page.locator('#modal')).toBeHidden();
+});
+
 test('case file opens a dossier with objectives, loot and live links', async ({ page }) => {
   await page.goto('/#/missions');
   await page.locator('.poster[data-mission="arcas"]').click();

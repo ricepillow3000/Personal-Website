@@ -250,6 +250,7 @@ body.reduce-motion .dossier-head::before, body.reduce-motion .dossier-head::afte
   .dossier-cols, .sys-grid, .paper-body { grid-template-columns: 1fr; }
 
   .modal-panel { padding: 30px 20px 26px; }
+  .modal-x { top: -20px; margin: -20px 12px -56px auto; }
   .dossier-head { margin: -30px -20px 18px; padding: 26px 80px 28px 20px; }
   .dossier-head .dossier-title { font-size: clamp(26px, 7.4vw, 40px); } /* long cut-out titles (ACHIEVEMENTS) fit a phone */
     .paper header { padding: 22px 20px 28px; }

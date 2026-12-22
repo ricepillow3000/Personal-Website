@@ -270,7 +270,7 @@ body.reduce-motion .mn-burst { animation: none; }
   padding: 34px 34px 30px; box-shadow: 14px 14px 0 var(--red);
   clip-path: polygon(0 1.5%, 100% 0, 99.2% 100%, .6% 98.8%);
 }
-.modal-x { position: absolute; top: 10px; right: 12px; background: var(--black); color: var(--white); border: 0; width: 40px; height: 40px; font-size: 18px; transform: skew(var(--skew)); z-index: 2; }
+.modal-x { position: sticky; top: -24px; display: block; margin: -24px 12px -50px auto; background: var(--black); color: var(--white); border: 0; width: 40px; height: 40px; font-size: 18px; transform: skew(var(--skew)); z-index: 2; }
 
 /* ============ FX LAYERS ============ */
 .wipe { position: fixed; inset: 0; z-index: 90; pointer-events: none; visibility: hidden; }
@@ -570,7 +570,7 @@ a, button, [role="button"], [data-nav], .skill { touch-action: pan-x pan-y; } /*
 /* ============ TOUCH SCREENS (from the phone review) ============ */
 @media (pointer: coarse) {
   /* every control gets a tap area of at least 44px, without changing how it looks */
-  .hud-btn, .quick-link, .paper a { position: relative; } /* (.modal-x stays absolutely pinned to its corner) */
+  .hud-btn, .quick-link, .paper a { position: relative; }
   .hud-btn::after, .quick-link::after, .paper a::after, .back-btn::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 46px; translate: 0 -50%; }
   .modal-x { width: 46px; height: 46px; }
   kbd { display: none; } /* keyboard hints mean nothing on a phone */
