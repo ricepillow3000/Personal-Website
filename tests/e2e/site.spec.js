@@ -91,7 +91,9 @@ test('small white words never sit on the bright brand red (4.28:1), only on the 
     await page.goto(`/${h}`);
     await expect(page.locator('body')).toHaveAttribute('data-screen', h.slice(2));
     await page.evaluate(() => document.fonts.ready);
-    bad.push(...await page.evaluate((hash) => {
+    bad.push(...await page.evaluate(scan, h));
+  }
+  function scan(hash) {
       const out = [];
       for (const e of document.querySelectorAll('body *')) {
         if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
@@ -105,8 +107,13 @@ test('small white words never sit on the bright brand red (4.28:1), only on the 
         if (bg === 'rgb(229, 25, 28)' && !large) out.push(`${hash} "${e.textContent.trim().slice(0, 24)}" ${fs}px`);
       }
       return out;
-    }, h));
   }
+  await page.goto('about:blank');
+  await page.goto('/');
+  await page.locator('#pressStart').click();
+  await expect(page.locator('#saves .sv-slot.on')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  bad.push(...await page.evaluate(scan, 'SAVE DATA'));
   expect([...new Set(bad)]).toEqual([]);
 });
 
