@@ -84,6 +84,32 @@ test('once the loading screen\'s doorway opens, a click on PRESS START works at 
   await ctx.close();
 });
 
+test('small white words never sit on the bright brand red (4.28:1), only on the deeper text red (4.82:1)', async ({ page }) => {
+  const bad = [];
+  for (const h of ['#/missions', '#/side-quests', '#/quick', '#/stats', '#/skills', '#/different', '#/contact', '#/system', '#/board']) {
+    await page.goto('about:blank');
+    await page.goto(`/${h}`);
+    await expect(page.locator('body')).toHaveAttribute('data-screen', h.slice(2));
+    await page.evaluate(() => document.fonts.ready);
+    bad.push(...await page.evaluate((hash) => {
+      const out = [];
+      for (const e of document.querySelectorAll('body *')) {
+        if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const cs = getComputedStyle(e);
+        if (cs.visibility === 'hidden' || !e.getClientRects().length || !['rgb(245, 245, 240)', 'rgb(255, 255, 255)'].includes(cs.color)) continue;
+        let a = e;
+        let bg = '';
+        while (a) { const c = getComputedStyle(a).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') { bg = c; break; } a = a.parentElement; }
+        const fs = parseFloat(cs.fontSize);
+        const large = fs >= 24 || (fs >= 18.66 && Number(cs.fontWeight) >= 700);
+        if (bg === 'rgb(229, 25, 28)' && !large) out.push(`${hash} "${e.textContent.trim().slice(0, 24)}" ${fs}px`);
+      }
+      return out;
+    }, h));
+  }
+  expect([...new Set(bad)]).toEqual([]);
+});
+
 test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
   const errors = errorsOf(page);
   await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));

@@ -144,7 +144,7 @@ body[data-mode="board"] .keyhints{ display: none; }
 }
 
 /* ----- side quest REWARD: bright highlighter text + a red reward tag (no black boxes) ----- */
-.ql-tag{ display: inline-block; margin-right: 6px; padding: 0 7px; font-family: var(--f-head); font-weight: 400; font-size: 12px; letter-spacing: 1px; background: var(--red); color: var(--white); transform: rotate(-4deg) skewX(-10deg); box-shadow: 2px 2px 0 var(--black); vertical-align: 1px; }
+.ql-tag{ display: inline-block; margin-right: 6px; padding: 0 7px; font-family: var(--f-head); font-weight: 400; font-size: 12px; letter-spacing: 1px; background: var(--red-ink); color: var(--white); transform: rotate(-4deg) skewX(-10deg); box-shadow: 2px 2px 0 var(--black); vertical-align: 1px; }
 .ql-text{ background: linear-gradient(transparent 14%, var(--yellow) 14% 90%, transparent 90%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 3px; }
 
 /* ----- fit pass: nothing on the cards gets cropped any more ----- */
