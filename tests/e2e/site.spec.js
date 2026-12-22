@@ -38,6 +38,20 @@ test('title → PRESS START → THE PLAN: six chapters in order and a CONTINUE t
   expect(errors).toEqual([]);
 });
 
+test('THE PLAN builds in after PRESS START with no animation warnings in the console', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  const warnings = [];
+  page.on('console', (m) => { if (/target .* not found|Invalid property/i.test(m.text())) warnings.push(m.text()); });
+  await page.goto('/');
+  await page.locator('#pressStart').click({ force: true });
+  await page.locator('#saves .sv-slot').first().click({ force: true });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'board', { timeout: 15000 });
+  await expect(page.locator('#board .pl-item.on')).toBeVisible();
+  expect(warnings).toEqual([]);
+  await ctx.close();
+});
+
 test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
   const errors = errorsOf(page);
   await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));
