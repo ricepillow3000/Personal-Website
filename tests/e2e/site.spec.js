@@ -1248,6 +1248,36 @@ test('title: the CONNECT card holds LinkedIn, GitHub and email (or, where it wou
   expect(overlaps).toBe(0);
 });
 
+test('title: every Ways to Connect row, the resume one too, keeps one line and its own MAIN stamp, clear of its words and on screen', async ({ browser }) => {
+  const sizes = [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1280, 800], [1024, 768], [820, 1180]];
+  let checked = 0;
+  for (const [width, height] of sizes) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.waitForFunction(() => !document.querySelector('#screen-title.title-wait') && document.fonts.status === 'loaded');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    if (await page.locator('#contactCard').isVisible()) {
+      checked++;
+      const rows = await page.$$eval('.cc-row', (els) => els.map((a) => {
+        const words = a.querySelector('span:not(.cc-mk):not(.sr-only)');
+        const w = words.getBoundingClientRect();
+        const m = a.querySelector('.cc-main')?.getBoundingClientRect();
+        return { id: a.id, lines: words.getClientRects().length,
+          stamp: !!m, clear: m ? w.right <= m.left + 1 : false, onScreen: m ? m.right <= innerWidth && m.left >= 0 : false };
+      }));
+      for (const r of rows) {
+        expect(r.lines, `${r.id} one line at ${width}x${height}`).toBe(1);
+        expect(r.stamp, `${r.id} has MAIN at ${width}x${height}`).toBe(true);
+        expect(r.clear, `${r.id} MAIN clear of its words at ${width}x${height}`).toBe(true);
+        expect(r.onScreen, `${r.id} MAIN on screen at ${width}x${height}`).toBe(true);
+      }
+    }
+    await ctx.close();
+  }
+  expect(checked).toBeGreaterThan(3);
+});
+
 test('title calendar: date, weekday and time of day from the visitor\'s clock, plus Atlanta\'s live weather (and quietly none when it can\'t load)', async ({ browser }) => {
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   for (const ok of [true, false]) {

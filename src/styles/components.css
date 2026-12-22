@@ -1081,6 +1081,7 @@ body:has(#modal:not([hidden])) .guide { visibility: hidden; } /* a file is open:
 }
 .cc-list li:nth-child(2) .cc-row { padding-left: 34px; }
 .cc-list li:nth-child(3) .cc-row { padding-left: 26px; }
+.cc-list li:nth-child(4) .cc-row { padding-left: 20px; }
 /* the corner marker: a thick white corner bracket with a small wedge in its corner; shown on the
    current objective only */
 .cc-mk { position: relative; flex: none; width: 20px; height: 20px; background: var(--red); rotate: -6deg; opacity: 0; transition: opacity .1s;
@@ -1092,11 +1093,12 @@ body:has(#modal:not([hidden])) .guide { visibility: hidden; } /* a file is open:
 .cc-row:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
 /* a MAIN stamp on every objective: red block letters with a black edge, tilted, hanging off the
    sheet's right edge (John, Nov 19: "each of them has the word main on it"); rows keep a lane clear */
-.cc-row { position: relative; padding-right: 74px; }
+.cc-row { position: relative; padding-right: 74px; white-space: nowrap; }
 .cc-main { position: absolute; right: -14px; top: 50%; translate: 0 -50%; rotate: -14deg; pointer-events: none;
   font-family: var(--f-head); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: 1px; color: var(--red); -webkit-text-stroke: 3px var(--black); paint-order: stroke fill; }
 .cc-list li:nth-child(2) .cc-main { right: -6px; rotate: -10deg; }
 .cc-list li:nth-child(3) .cc-main { right: -18px; rotate: -17deg; }
+.cc-list li:nth-child(4) .cc-main { right: -10px; rotate: -12deg; }
 /* tablets and small laptops: a narrower stamp lane, so the rows stay on one line */
 @media (min-width: 761px) and (max-width: 1199px) {
   .cc-row { padding-right: 56px; white-space: nowrap; }
@@ -1115,7 +1117,7 @@ body:has(#modal:not([hidden])) .guide { visibility: hidden; } /* a file is open:
   .cc-num b { font-size: 56px; }
   .cc-goal span { font-size: 18px; padding: 8px 18px 9px; }
   .cc-list { padding: 6px 0 10px; }
-  .cc-row { min-height: 40px; font-size: 18px; }
+  .cc-row { min-height: 40px; font-size: 18px; padding-right: 58px; }
   .cc-main { font-size: 22px; }
 }
 /* the card shows on the title only; there the plate steps aside */
