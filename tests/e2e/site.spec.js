@@ -52,6 +52,23 @@ test('THE PLAN builds in after PRESS START with no animation warnings in the con
   await ctx.close();
 });
 
+test('SAVE DATA on a phone: every file\'s words, EMPTY FILE too, stay fully on screen', async ({ browser }) => {
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [412, 915]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.locator('#pressStart').click({ force: true });
+    await expect(page.locator('#saves .sv-slot').nth(4)).toBeVisible();
+    await page.waitForFunction(() => !document.getAnimations().some((a) => a.effect?.target?.closest?.('#saves') && a.playState === 'running' && a.effect.getTiming().iterations !== Infinity));
+    const cut = await page.$$eval('#saves .sv-slot .sv-hint, #saves .sv-slot .sv-new', (els) => els
+      .map((e) => ({ t: e.textContent, r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && (r.right > innerWidth || r.left < 0))
+      .map(({ t, r }) => `${t} right ${Math.round(r.right)}`));
+    expect(cut, `${width}x${height}`).toEqual([]);
+    await ctx.close();
+  }
+});
+
 test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
   const errors = errorsOf(page);
   await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));

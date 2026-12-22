@@ -213,6 +213,10 @@ body.sv-open { overflow: hidden; }
 
   .sv-li::before, .sv-li::after { width: 30%; }
 }
+@media (max-width: 380px) {
+  .sv-new { grid-row: 1; padding-bottom: 2px; }
+  .sv-hint { grid-column: 2; grid-row: 2; padding-bottom: 8px; }
+}
 /* short screens (phones on their side, small laptops): a slimmer stack, less tilt, the line hides */
 @media (max-height: 520px) {
   .sv-title { top: 10px; font-size: clamp(30px, 9vh, 44px); rotate: -3deg; }
