@@ -375,6 +375,11 @@ body.reduce-motion .next-ep.lit .ne-go { animation: none; }
   .cd-name { font-size: 26px; }
   .crew-side { justify-items: start; }
 }
+@media (max-width: 380px) {
+  .crew-row { grid-template-columns: 56px minmax(0, 1fr); row-gap: 2px; }
+  .crew-row > .crew-name { grid-column: 1 / -1 !important; }
+  .crew-lv { justify-self: start; }
+}
 /* fewer words on the stop map (Nov 28, John: "clutters too much with words... the train part too"): only YOUR station's
    name shows (on its yellow tag under the ticket); the other five stay for screen readers and the tickets' tooltips.
    STOP 03 / 06 is gone too, the numbered tickets already say it. */
