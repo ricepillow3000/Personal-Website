@@ -189,7 +189,6 @@ export function createBoard(root, ctx) {
       .from(root.querySelector('.cmd-right'), { scale: 2.2, rotation: 25, opacity: 0, duration: 0.3, ease: 'back.out(1.7)', clearProps: 'transform,opacity' }, 0.3)
       .from(loot.children, { x: -60, scale: 1.5, rotation: () => gsap.utils.random(-18, 18), opacity: 0, duration: 0.24, ease: 'back.out(2.4)', stagger: 0.06, clearProps: 'transform,opacity' }, 0.4)
       .from(root.querySelector('.plan-head'), { y: -40, opacity: 0, duration: 0.26, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.34)
-      .from(root.querySelectorAll('.pp'), { scale: 1.8, rotation: () => gsap.utils.random(-20, 20), opacity: 0, duration: 0.24, ease: 'back.out(2.6)', stagger: 0.06, clearProps: 'transform,opacity' }, 0.46)
       .from(root.querySelector('#progressChip'), { opacity: 0, duration: 0.2, clearProps: 'opacity' }, 0.6);
     // every piece takes its starting pose the moment the timeline is built (immediateRender), so
     // the finished screen never shows for a moment before it blanks and builds (DESIGN.md forbids it)

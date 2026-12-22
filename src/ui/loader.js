@@ -177,6 +177,8 @@ function door(el) {
       el.style.clipPath = hole; // ...then it is a hole: the station through it
       el.classList.remove('flash');
       sfx('doorway');
+      el.style.pointerEvents = 'none';
+      window.addEventListener('pointerdown', () => anim?.finish(), { once: true, capture: true });
       opened();
       back.style.transformOrigin = `${cx}px ${cy}px`;
       back.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2, .7, .3, 1)' });

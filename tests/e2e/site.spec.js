@@ -38,6 +38,85 @@ test('title → PRESS START → THE PLAN: six chapters in order and a CONTINUE t
   expect(errors).toEqual([]);
 });
 
+test('THE PLAN builds in after PRESS START with no animation warnings in the console', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  const warnings = [];
+  page.on('console', (m) => { if (/target .* not found|Invalid property/i.test(m.text())) warnings.push(m.text()); });
+  await page.goto('/');
+  await page.locator('#pressStart').click({ force: true });
+  await page.locator('#saves .sv-slot').first().click({ force: true });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'board', { timeout: 15000 });
+  await expect(page.locator('#board .pl-item.on')).toBeVisible();
+  expect(warnings).toEqual([]);
+  await ctx.close();
+});
+
+test('SAVE DATA on a phone: every file\'s words, EMPTY FILE too, stay fully on screen', async ({ browser }) => {
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [412, 915]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.locator('#pressStart').click({ force: true });
+    await expect(page.locator('#saves .sv-slot').nth(4)).toBeVisible();
+    await page.waitForFunction(() => !document.getAnimations().some((a) => a.effect?.target?.closest?.('#saves') && a.playState === 'running' && a.effect.getTiming().iterations !== Infinity));
+    const cut = await page.$$eval('#saves .sv-slot .sv-hint, #saves .sv-slot .sv-new', (els) => els
+      .map((e) => ({ t: e.textContent, r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && (r.right > innerWidth || r.left < 0))
+      .map(({ t, r }) => `${t} right ${Math.round(r.right)}`));
+    expect(cut, `${width}x${height}`).toEqual([]);
+    await ctx.close();
+  }
+});
+
+test('once the loading screen\'s doorway opens, a click on PRESS START works at once and skips the rest of the zoom', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  await page.goto('/?intro');
+  await page.locator('.ld-go').click({ timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById('loader')?.style.clipPath);
+  const box = await page.locator('#pressStart').boundingBox();
+  const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#pressStart'), [box.x + box.width / 2, box.y + box.height / 2]);
+  expect(hit, 'PRESS START is the thing under the pointer while the doorway zoom finishes').toBe(true);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('#loader')).toHaveCount(0);
+  await expect(page.locator('#saves')).toBeVisible();
+  await ctx.close();
+});
+
+test('small white words never sit on the bright brand red (4.28:1), only on the deeper text red (4.82:1)', async ({ page }) => {
+  const bad = [];
+  for (const h of ['#/missions', '#/side-quests', '#/quick', '#/stats', '#/skills', '#/different', '#/contact', '#/system', '#/board']) {
+    await page.goto('about:blank');
+    await page.goto(`/${h}`);
+    await expect(page.locator('body')).toHaveAttribute('data-screen', h.slice(2));
+    await page.evaluate(() => document.fonts.ready);
+    bad.push(...await page.evaluate(scan, h));
+  }
+  function scan(hash) {
+      const out = [];
+      for (const e of document.querySelectorAll('body *')) {
+        if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const cs = getComputedStyle(e);
+        if (cs.visibility === 'hidden' || !e.getClientRects().length || !['rgb(245, 245, 240)', 'rgb(255, 255, 255)'].includes(cs.color)) continue;
+        let a = e;
+        let bg = '';
+        while (a) { const c = getComputedStyle(a).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') { bg = c; break; } a = a.parentElement; }
+        const fs = parseFloat(cs.fontSize);
+        const large = fs >= 24 || (fs >= 18.66 && Number(cs.fontWeight) >= 700);
+        if (bg === 'rgb(229, 25, 28)' && !large) out.push(`${hash} "${e.textContent.trim().slice(0, 24)}" ${fs}px`);
+      }
+      return out;
+  }
+  await page.goto('about:blank');
+  await page.goto('/');
+  await page.locator('#pressStart').click();
+  await expect(page.locator('#saves .sv-slot.on')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  bad.push(...await page.evaluate(scan, 'SAVE DATA'));
+  expect([...new Set(bad)]).toEqual([]);
+});
+
 test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
   const errors = errorsOf(page);
   await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));
@@ -206,6 +285,29 @@ test('phone: all six chapters, the number and the big word fit on one screen', a
     expect(box.y + box.height, sel).toBeLessThanOrEqual(vh);
   }
   await expect(page.locator('#board .pl-item.here')).toHaveAttribute('data-ch', 'stats');
+});
+
+test('an achievement waits until the open case file is closed, then shows', async ({ page }) => {
+  await page.goto('/#/missions');
+  await page.locator('.poster[data-mission="arcas"]').click();
+  await expect(page.locator('#modal')).toBeVisible();
+  await expect(page.locator('#modalPanel .dossier')).toBeVisible();
+  expect(await page.locator('#toasts .toast').count(), 'no toast lies over the open case file').toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.locator('#toasts .toast')).toContainText('Case File');
+});
+
+test('the case file\'s close button stays in reach after scrolling to the bottom of the file', async ({ page }) => {
+  await page.goto('/#/missions');
+  await page.locator('.poster[data-mission="arcas"]').click();
+  await expect(page.locator('#modalPanel .dossier')).toBeVisible();
+  await page.locator('#modalPanel').evaluate((p) => { p.scrollTop = p.scrollHeight; });
+  const [x, panel] = await page.evaluate(() => [document.querySelector('#modalPanel .modal-x').getBoundingClientRect().toJSON(), document.querySelector('#modalPanel').getBoundingClientRect().toJSON()]);
+  expect(x.top, 'the ✕ is still inside the file window').toBeGreaterThanOrEqual(panel.top);
+  expect(x.bottom).toBeLessThanOrEqual(panel.bottom);
+  await page.locator('#modalPanel .modal-x').click();
+  await expect(page.locator('#modal')).toBeHidden();
 });
 
 test('case file opens a dossier with objectives, loot and live links', async ({ page }) => {
@@ -1246,6 +1348,36 @@ test('title: the CONNECT card holds LinkedIn, GitHub and email (or, where it wou
     return mine.filter((a) => title.some((c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom)).length;
   });
   expect(overlaps).toBe(0);
+});
+
+test('title: every Ways to Connect row, the resume one too, keeps one line and its own MAIN stamp, clear of its words and on screen', async ({ browser }) => {
+  const sizes = [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1280, 800], [1024, 768], [820, 1180]];
+  let checked = 0;
+  for (const [width, height] of sizes) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.waitForFunction(() => !document.querySelector('#screen-title.title-wait') && document.fonts.status === 'loaded');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    if (await page.locator('#contactCard').isVisible()) {
+      checked++;
+      const rows = await page.$$eval('.cc-row', (els) => els.map((a) => {
+        const words = a.querySelector('span:not(.cc-mk):not(.sr-only)');
+        const w = words.getBoundingClientRect();
+        const m = a.querySelector('.cc-main')?.getBoundingClientRect();
+        return { id: a.id, lines: words.getClientRects().length,
+          stamp: !!m, clear: m ? w.right <= m.left + 1 : false, onScreen: m ? m.right <= innerWidth && m.left >= 0 : false };
+      }));
+      for (const r of rows) {
+        expect(r.lines, `${r.id} one line at ${width}x${height}`).toBe(1);
+        expect(r.stamp, `${r.id} has MAIN at ${width}x${height}`).toBe(true);
+        expect(r.clear, `${r.id} MAIN clear of its words at ${width}x${height}`).toBe(true);
+        expect(r.onScreen, `${r.id} MAIN on screen at ${width}x${height}`).toBe(true);
+      }
+    }
+    await ctx.close();
+  }
+  expect(checked).toBeGreaterThan(3);
 });
 
 test('title calendar: date, weekday and time of day from the visitor\'s clock, plus Atlanta\'s live weather (and quietly none when it can\'t load)', async ({ browser }) => {

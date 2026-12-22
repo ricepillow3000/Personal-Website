@@ -5,6 +5,16 @@ import { $, esc } from '../core/util.js';
 const LIFE = 3200;
 
 export function toast(title, kicker = 'ACHIEVEMENT UNLOCKED') {
+  const modal = $('#modal');
+  if (modal && !modal.hidden) {
+    const watch = new MutationObserver(() => {
+      if (!modal.hidden) return;
+      watch.disconnect();
+      toast(title, kicker);
+    });
+    watch.observe(modal, { attributes: true, attributeFilter: ['hidden'] });
+    return;
+  }
   const el = document.createElement('div');
   el.className = 'toast';
   el.innerHTML = `<div><small>${esc(kicker)}</small><b>${esc(title)}</b></div><i class="toast-fuse" aria-hidden="true"></i>`;

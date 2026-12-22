@@ -45,7 +45,7 @@
 .poster:hover, .poster:focus-visible { translate: 0 -8px; scale: 1.02; box-shadow: 20px 22px 0 var(--red), 20px 22px 0 5px var(--black); outline: none; }
 .poster-tape { position: absolute; top: -6px; left: 42%; width: 96px; height: 28px; background: rgba(245, 245, 240, .75); border: 1px solid rgba(0, 0, 0, .15); rotate: -4deg; z-index: 2; }
 .poster-top { display: flex; justify-content: space-between; align-items: center; background: var(--black); color: var(--white); padding: 10px 18px 8px; font-family: var(--f-menu); font-size: 24px; letter-spacing: 3px; }
-.poster-live { background: var(--red); padding: 0 10px; transform: skew(var(--skew)); font-size: 20px; }
+.poster-live { background: var(--red-ink); padding: 0 10px; transform: skew(var(--skew)); font-size: 20px; }
 .poster-grade {
   position: absolute; top: 36px; right: 14px; width: 92px; height: 92px; display: grid; place-items: center; z-index: 1;
   background: var(--yellow); color: var(--black); font-family: var(--f-head); font-size: 52px; rotate: 12deg;
@@ -54,7 +54,7 @@
 }
 @keyframes gradeSpin { 50% { rotate: 22deg; } }
 .poster-name { padding: 4px 120px 0 18px; font-family: var(--f-head); font-size: clamp(34px, 4vw, 52px); line-height: 1; text-transform: uppercase; }
-.poster-target { margin: 0 18px; justify-self: start; background: var(--red); color: var(--white); font-family: var(--f-menu); font-size: 22px; letter-spacing: 1px; padding: 2px 12px; transform: skew(var(--skew)); }
+.poster-target { margin: 0 18px; justify-self: start; background: var(--red-ink); color: var(--white); font-family: var(--f-menu); font-size: 22px; letter-spacing: 1px; padding: 2px 12px; transform: skew(var(--skew)); }
 .poster-stack { padding: 0 18px; font-family: var(--f-type); font-size: 14px; }
 .poster-brief { padding: 0 18px; font-size: 16px; line-height: 1.45; font-weight: 600; max-width: 46ch; }
 .poster-open { justify-self: start; margin: 4px 18px 0; background: var(--black); color: var(--yellow); font-family: var(--f-menu); font-size: 22px; letter-spacing: 2px; padding: 2px 14px; transform: skew(var(--skew)); }
@@ -82,7 +82,7 @@
 @keyframes dots { from { transform: translate(-140px, -70px); } to { transform: none; } }
 .panel-0 { background: var(--white); color: var(--black); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); }
 .panel-0 h3 { background: var(--black); color: var(--white); }
-.panel-1 { background: var(--red); color: var(--white); clip-path: polygon(4% 0, 100% 0, 100% 92%, 0 100%); }
+.panel-1 { background: var(--red-ink); color: var(--white); clip-path: polygon(4% 0, 100% 0, 100% 92%, 0 100%); }
 .panel-1 h3 { background: var(--white); color: var(--black); }
 .panel-2 { background: var(--yellow); color: var(--black); clip-path: polygon(0 8%, 100% 0, 100% 100%, 0 100%); }
 .panel-2 h3 { background: var(--red); color: var(--white); }
@@ -103,7 +103,7 @@
 .id-body { display: grid; grid-template-columns: 290px 1fr; gap: 26px; padding: 22px 26px 26px; align-items: center; }
 /* GPA: big clean number on a black slab + one slanted meter. Easy to read at a glance. */
 .gpa-card { position: relative; margin: 0; padding: 26px 22px 18px; background: var(--black); color: var(--white); transform: rotate(-2deg); box-shadow: 8px 8px 0 var(--red); clip-path: polygon(0 4%, 100% 0, 97% 100%, 2% 96%); }
-.gpa-tag { position: absolute; left: 14px; top: 8px; font-family: var(--f-head); font-size: 20px; letter-spacing: 2px; background: var(--red); color: var(--white); padding: 0 12px; transform: rotate(-8deg) skew(var(--skew)); }
+.gpa-tag { position: absolute; left: 14px; top: 8px; font-family: var(--f-head); font-size: 20px; letter-spacing: 2px; background: var(--red-ink); color: var(--white); padding: 0 12px; transform: rotate(-8deg) skew(var(--skew)); }
 .gpa-num { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
 .gpa-num b { font-family: var(--f-head); font-weight: 400; font-size: 92px; line-height: .9; letter-spacing: 1px; transform: skewX(-8deg); text-shadow: 5px 5px 0 var(--red); font-variant-numeric: tabular-nums; }
 .gpa-num span { font-family: var(--f-head); font-size: 26px; color: var(--grey); transform: skewX(-8deg); }
@@ -122,9 +122,9 @@
 .story-site h3 { display: inline-block; margin: 0 0 12px; padding: 0 12px; font-family: var(--f-menu); font-weight: 400; font-size: 22px; letter-spacing: 2px; background: var(--black); color: var(--white); transform: skew(var(--skew)); }
 .traits { list-style: none; display: flex; flex-wrap: wrap; gap: 18px; margin: 34px 0 0; padding: 0; max-width: 980px; }
 .trait { display: flex; align-items: center; gap: 10px; background: var(--black); color: var(--white); border: 3px solid var(--white); padding: 10px 16px; font-weight: 700; box-shadow: 6px 6px 0 var(--red); }
-.trait.t0 { rotate: -2deg; } .trait.t1 { rotate: 1.5deg; background: var(--red); } .trait.t2 { rotate: -1deg; }
+.trait.t0 { rotate: -2deg; } .trait.t1 { rotate: 1.5deg; background: var(--red-ink); } .trait.t2 { rotate: -1deg; }
 .trait:hover { animation: boil .42s steps(1) infinite; }
-.motto-strip { margin: 34px 0 0; max-width: 980px; padding: 18px 24px; background: var(--red); color: var(--white); font-family: var(--f-type); font-size: 18px; line-height: 1.5; transform: skew(-6deg); box-shadow: 10px 10px 0 var(--black); }
+.motto-strip { margin: 34px 0 0; max-width: 980px; padding: 18px 24px; background: var(--red-ink); color: var(--white); font-family: var(--f-type); font-size: 18px; line-height: 1.5; transform: skew(-6deg); box-shadow: 10px 10px 0 var(--black); }
 .motto-strip cite { display: table; margin-top: 8px; padding: 1px 10px; font-family: var(--f-menu); font-style: normal; letter-spacing: 2px; color: var(--yellow); background: var(--black); transform: skew(var(--skew)); } /* yellow on a black slab: readable on red */
 
 /* ============================ SIDE QUESTS: route map ============================ */
