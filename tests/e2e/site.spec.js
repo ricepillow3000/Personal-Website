@@ -117,6 +117,23 @@ test('small white words never sit on the bright brand red (4.28:1), only on the 
   expect([...new Set(bad)]).toEqual([]);
 });
 
+test('SKILLS on a small phone: every skill name stays within 2 lines and inside its row', async ({ browser }) => {
+  for (const width of [320, 360, 375]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 700 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto('/#/skills');
+    await expect(page.locator('.crew-row').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const bad = await page.$$eval('.crew-row', (rows) => rows.map((row) => {
+      const n = row.querySelector('.crew-name');
+      const lines = Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight));
+      return lines > 2 || n.getBoundingClientRect().top < row.getBoundingClientRect().top ? `${n.textContent} ${lines} lines` : '';
+    }).filter(Boolean));
+    expect(bad, `${width}px`).toEqual([]);
+    await ctx.close();
+  }
+});
+
 test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
   const errors = errorsOf(page);
   await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));
