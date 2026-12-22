@@ -280,6 +280,17 @@ test('phone: all six chapters, the number and the big word fit on one screen', a
   await expect(page.locator('#board .pl-item.here')).toHaveAttribute('data-ch', 'stats');
 });
 
+test('an achievement waits until the open case file is closed, then shows', async ({ page }) => {
+  await page.goto('/#/missions');
+  await page.locator('.poster[data-mission="arcas"]').click();
+  await expect(page.locator('#modal')).toBeVisible();
+  await expect(page.locator('#modalPanel .dossier')).toBeVisible();
+  expect(await page.locator('#toasts .toast').count(), 'no toast lies over the open case file').toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.locator('#toasts .toast')).toContainText('Case File');
+});
+
 test('case file opens a dossier with objectives, loot and live links', async ({ page }) => {
   await page.goto('/#/missions');
   await page.locator('.poster[data-mission="arcas"]').click();
