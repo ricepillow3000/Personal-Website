@@ -69,6 +69,21 @@ test('SAVE DATA on a phone: every file\'s words, EMPTY FILE too, stay fully on s
   }
 });
 
+test('once the loading screen\'s doorway opens, a click on PRESS START works at once and skips the rest of the zoom', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  await page.goto('/?intro');
+  await page.locator('.ld-go').click({ timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById('loader')?.style.clipPath);
+  const box = await page.locator('#pressStart').boundingBox();
+  const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#pressStart'), [box.x + box.width / 2, box.y + box.height / 2]);
+  expect(hit, 'PRESS START is the thing under the pointer while the doorway zoom finishes').toBe(true);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('#loader')).toHaveCount(0);
+  await expect(page.locator('#saves')).toBeVisible();
+  await ctx.close();
+});
+
 test('the site works from a folder address too, like the /Personal-Website/ link on GitHub', async ({ page }) => {
   const errors = errorsOf(page);
   await page.route((url) => url.host.startsWith('localhost') && !url.pathname.startsWith('/Personal-Website/') && url.pathname !== '/', (route) => route.fulfill({ status: 404, body: 'not this site' }));
